@@ -545,4 +545,24 @@ function logout() {
 </script>
 
 </body>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCNk0RS4QQQ49n56QXw_uss4PbB7jRITK",
+  authDomain: "school-qr-manager.firebaseapp.com",
+  projectId: "school-qr-manager",
+  storageBucket: "school-qr-manager.firebasestorage.app",
+  messagingSenderId: "520917751210",
+  appId: "1:520917751210:web:deba9a41b92b495b0987d3"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+console.log("School QR Manager Firebase connected!");
+  </script>
 </html>
