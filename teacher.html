@@ -425,46 +425,65 @@ function simulateApproval() {
   openApp();
 }
 
-function addStudent() {
+
+async function addStudent() {
   const name = document.getElementById("studentName").value.trim();
   const lrn = document.getElementById("studentLrn").value.trim();
+  const message = document.getElementById("studentMessage");
 
   if (!name || !lrn) {
-    document.getElementById("studentMessage").textContent =
-      "Enter a fictional student name and demo LRN.";
+    message.textContent = "Enter a fictional student name and demo LRN.";
     return;
   }
 
-  if (data.students.some(s =>
-    s.lrn.toLowerCase() === lrn.toLowerCase()
-  )) {
-    document.getElementById("studentMessage").textContent =
-      "This demo LRN is already registered.";
+  if (!current || current.status !== "approved") {
+    message.textContent = "Your teacher account must be approved first.";
     return;
   }
 
-  const student = {
-    id: "S-" + randomToken(),
-    name,
-    lrn,
-    token: randomToken(),
-    teacherId: current.id,
-    grade: current.grade,
-    section: current.section
-  };
+  try {
+    const existingStudents = await db.collection("students")
+      .where("teacherId", "==", current.id)
+      .get();
 
-  data.students.push(student);
-  save();
+    const duplicate = existingStudents.docs.some(doc =>
+      (doc.data().lrn || "").toLowerCase() === lrn.toLowerCase()
+    );
 
-  document.getElementById("studentName").value = "";
-  document.getElementById("studentLrn").value = "";
+    if (duplicate) {
+      message.textContent = "This demo LRN is already registered.";
+      return;
+    }
 
-  document.getElementById("studentMessage").textContent =
-    "Student registered. QR token generated.";
+    const token = randomToken();
 
-  renderStudents();
-  showQR(student);
+    const student = {
+      name: name,
+      lrn: lrn,
+      token: token,
+      qrToken: token,
+      teacherId: current.id,
+      grade: current.grade,
+      section: current.section
+    };
+
+    const docRef = await db.collection("students").add(student);
+
+    student.id = docRef.id;
+
+    document.getElementById("studentName").value = "";
+    document.getElementById("studentLrn").value = "";
+
+    message.textContent = "Student saved to Firebase. QR token generated.";
+
+    renderStudents();
+    showQR(student);
+
+  } catch (error) {
+    message.textContent = "Could not save student: " + error.message;
+  }
 }
+  
 
 function renderStudents() {
   const list = document.getElementById("studentList");
