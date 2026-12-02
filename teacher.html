@@ -310,58 +310,74 @@ function randomToken() {
     Math.random().toString(36).slice(2);
 }
 
-function registerTeacher() {
+async function registerTeacher() {
   const name = document.getElementById("teacherName").value.trim();
   const email = document.getElementById("teacherEmail").value.trim().toLowerCase();
   const password = document.getElementById("teacherPassword").value;
 
-  if (!name || !email || password.length < 4) {
-    document.getElementById("registerMessage").textContent =
-      "Please complete all fields. Password must have at least 4 characters.";
+  const message = document.getElementById("registerMessage");
+
+  if (!name || !email || password.length < 6) {
+    message.textContent = "Complete all fields. Password must have at least 6 characters.";
     return;
   }
 
-  if (data.teachers.some(t => t.email === email)) {
-    document.getElementById("registerMessage").textContent =
-      "This email is already registered.";
-    return;
+  try {
+    const result = await auth.createUserWithEmailAndPassword(email, password);
+
+    await db.collection("teachers").doc(result.user.uid).set({
+      name: name,
+      email: email,
+      status: "pending",
+      grade: "",
+      section: ""
+    });
+
+    await auth.signOut();
+
+    document.getElementById("loginEmail").value = email;
+    message.textContent = "Registration successful! Waiting for school verification.";
+
+    showLogin();
+
+  } catch (error) {
+    message.textContent = "Registration error: " + error.message;
   }
-
-  data.teachers.push({
-    id: "T-" + randomToken(),
-    name,
-    email,
-    password,
-    status: "pending",
-    grade: "",
-    section: ""
-  });
-
-  save();
-
-  document.getElementById("loginEmail").value = email;
-  document.getElementById("registerMessage").textContent =
-    "Registration submitted. Waiting for school verification.";
-
-  showLogin();
 }
 
-function login() {
+async function login() {
   const email = document.getElementById("loginEmail").value.trim().toLowerCase();
   const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("loginMessage");
 
-  const teacher = data.teachers.find(t =>
-    t.email === email && t.password === password
-  );
-
-  if (!teacher) {
-    document.getElementById("loginMessage").textContent =
-      "Incorrect email or password.";
+  if (!email || !password) {
+    message.textContent = "Enter your email and password.";
     return;
   }
 
-  current = teacher;
-  openApp();
+  try {
+    const result = await auth.signInWithEmailAndPassword(email, password);
+
+    const teacherDoc = await db.collection("teachers")
+      .doc(result.user.uid)
+      .get();
+
+    if (!teacherDoc.exists) {
+      await auth.signOut();
+      message.textContent = "Teacher profile not found.";
+      return;
+    }
+
+    current = {
+      id: result.user.uid,
+      ...teacherDoc.data()
+    };
+
+    openApp();
+
+  } catch (error) {
+    message.textContent = "Login error: " + error.message;
+  }
 }
 
 function openApp() {
@@ -377,7 +393,7 @@ function openApp() {
   const approved = current.status === "approved";
 
   document.getElementById("accountStatus").textContent =
-    approved ? "Verified for Demo" : "Pending Verification";
+    approved ? "Verified by School" : "Pending Verification";
 
   document.getElementById("accountStatus").className =
     approved ? "approved" : "status";
