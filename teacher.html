@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School QR Manager</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  margin: 0;
+  color: #172334;
+}
+header {
+  background: #17324d;
+  color: white;
+  padding: 20px;
+}
+main {
+  max-width: 750px;
+  margin: auto;
+  padding: 15px;
+}
+.panel {
+  background: white;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 12px;
+  border: 1px solid #dbe3ed;
+}
+h2 { color: #17324d; }
+label {
+  display: block;
+  margin-top: 12px;
+  font-weight: bold;
+}
+input, select {
+  width: 100%;
+  padding: 11px;
+  margin-top: 5px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 15px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+.secondary {
+  background: #e8eef7;
+  color: #17324d;
+}
+.hidden { display: none; }
+.muted {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.notice {
+  background: #fff7ed;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.status {
+  color: #a16207;
+  font-weight: bold;
+}
+.approved { color: #15803d; }
+.student {
+  border: 1px solid #dbe3ed;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 10px;
+}
+#qrCanvas {
+  background: white;
+  padding: 12px;
+  display: inline-block;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2 style="color:white;margin:0">School QR Manager</h2>
+  <p>Teacher Portal</p>
+</header>
+
+<main>
+
+<div class="notice">
+  <strong>Prototype only:</strong>
+  Use fictional student names and LRNs.
+  This demo stores information in this browser.
+  Teacher verification is simulated and is not secure
+  for real school records.
+</div>
+
+<!-- LOGIN AND REGISTRATION -->
+
+<div id="authArea">
+
+  <section class="panel" id="loginPanel">
+    <h2>Teacher Login</h2>
+
+    <label>Email</label>
+    <input id="loginEmail" type="email"
+      placeholder="teacher@example.com">
+
+    <label>Password</label>
+    <input id="loginPassword" type="password">
+
+    <button onclick="login()">Sign In</button>
+
+    <p id="loginMessage"></p>
+
+    <button class="secondary"
+      onclick="showRegister()">
+      Register as Teacher
+    </button>
+  </section>
+
+  <section class="panel hidden" id="registerPanel">
+    <h2>Teacher Registration</h2>
+
+    <label>Full Name</label>
+    <input id="teacherName"
+      placeholder="Teacher Ana">
+
+    <label>School Email</label>
+    <input id="teacherEmail" type="email"
+      placeholder="teacher@school.edu">
+
+    <label>Create Password</label>
+    <input id="teacherPassword" type="password">
+
+    <button onclick="registerTeacher()">
+      Submit Registration
+    </button>
+
+    <p id="registerMessage"></p>
+
+    <button class="secondary"
+      onclick="showLogin()">
+      Back to Login
+    </button>
+  </section>
+
+</div>
+
+<!-- TEACHER DASHBOARD -->
+
+<div id="appArea" class="hidden">
+
+  <section class="panel">
+    <h2 id="welcome"></h2>
+    <p id="teacherEmailView" class="muted"></p>
+
+    <p>Account Status:
+      <span id="accountStatus" class="status">
+        Pending Verification
+      </span>
+    </p>
+
+    <p id="sectionText" class="muted"></p>
+
+    <button class="secondary"
+      onclick="logout()">Log Out</button>
+  </section>
+
+  <!-- SCHOOL VERIFICATION DEMO -->
+
+  <section class="panel" id="pendingPanel">
+    <h2>School Verification</h2>
+
+    <p class="muted">
+      Your account must be verified and assigned
+      a section before you can register students.
+    </p>
+
+    <label>Grade Level</label>
+    <select id="demoGrade">
+      <option>Kindergarten</option>
+      <option>Grade 1</option>
+      <option>Grade 2</option>
+      <option>Grade 3</option>
+      <option>Grade 4</option>
+      <option>Grade 5</option>
+      <option>Grade 6</option>
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+      <option>Grade 10</option>
+      <option selected>Grade 11</option>
+      <option>Grade 12</option>
+    </select>
+
+    <label>Assigned Section</label>
+    <input id="demoSection"
+      placeholder="Example: STEM Newton">
+
+    <button onclick="simulateApproval()">
+      Simulate School Verification
+    </button>
+
+    <p class="muted">
+      Demo button only. It does not verify a real teacher.
+    </p>
+  </section>
+
+  <!-- STUDENT REGISTRATION -->
+
+  <section class="panel hidden" id="studentPanel">
+    <h2>Register Student</h2>
+
+    <p class="muted">
+      Students will automatically belong to your assigned section.
+    </p>
+
+    <label>Student Full Name</label>
+    <input id="studentName"
+      placeholder="Juan Dela Cruz">
+
+    <label>Student LRN (Demo)</label>
+    <input id="studentLrn"
+      placeholder="DEMO-001">
+
+    <button onclick="addStudent()">
+      Register Student and Generate QR
+    </button>
+
+    <p id="studentMessage"></p>
+
+    <h3>Registered Students</h3>
+    <div id="studentList"></div>
+
+    <section id="qrResult" class="panel hidden">
+      <h3>Student QR Code</h3>
+      <p id="qrStudentLabel" class="muted"></p>
+
+      <div id="qrCanvas"></div>
+
+      <p class="muted">
+        This QR contains a random token only,
+        not the student's name or LRN.
+      </p>
+
+      <button onclick="downloadQR()">
+        Download QR Image
+      </button>
+
+      <button class="secondary"
+        onclick="document.getElementById('qrResult').classList.add('hidden')">
+        Close
+      </button>
+    </section>
+
+  </section>
+
+</div>
+</main>
+
+<script>
+const KEY = "sqm_teacher_only_qr_demo_v1";
+
+let data = JSON.parse(
+  localStorage.getItem(KEY) ||
+  '{"teachers":[],"students":[]}'
+);
+
+let current = null;
+let lastQR = null;
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function showRegister() {
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("registerPanel").classList.remove("hidden");
+}
+
+function showLogin() {
+  document.getElementById("registerPanel").classList.add("hidden");
+  document.getElementById("loginPanel").classList.remove("hidden");
+}
+
+function randomToken() {
+  if (window.crypto && crypto.getRandomValues) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, b =>
+      b.toString(16).padStart(2, "0")
+    ).join("");
+  }
+
+  return "demo-" + Date.now() + "-" +
+    Math.random().toString(36).slice(2);
+}
+
+function registerTeacher() {
+  const name = document.getElementById("teacherName").value.trim();
+  const email = document.getElementById("teacherEmail").value.trim().toLowerCase();
+  const password = document.getElementById("teacherPassword").value;
+
+  if (!name || !email || password.length < 4) {
+    document.getElementById("registerMessage").textContent =
+      "Please complete all fields. Password must have at least 4 characters.";
+    return;
+  }
+
+  if (data.teachers.some(t => t.email === email)) {
+    document.getElementById("registerMessage").textContent =
+      "This email is already registered.";
+    return;
+  }
+
+  data.teachers.push({
+    id: "T-" + randomToken(),
+    name,
+    email,
+    password,
+    status: "pending",
+    grade: "",
+    section: ""
+  });
+
+  save();
+
+  document.getElementById("loginEmail").value = email;
+  document.getElementById("registerMessage").textContent =
+    "Registration submitted. Waiting for school verification.";
+
+  showLogin();
+}
+
+function login() {
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
+
+  const teacher = data.teachers.find(t =>
+    t.email === email && t.password === password
+  );
+
+  if (!teacher) {
+    document.getElementById("loginMessage").textContent =
+      "Incorrect email or password.";
+    return;
+  }
+
+  current = teacher;
+  openApp();
+}
+
+function openApp() {
+  document.getElementById("authArea").classList.add("hidden");
+  document.getElementById("appArea").classList.remove("hidden");
+
+  document.getElementById("welcome").textContent =
+    "Welcome, " + current.name;
+
+  document.getElementById("teacherEmailView").textContent =
+    current.email;
+
+  const approved = current.status === "approved";
+
+  document.getElementById("accountStatus").textContent =
+    approved ? "Verified for Demo" : "Pending Verification";
+
+  document.getElementById("accountStatus").className =
+    approved ? "approved" : "status";
+
+  document.getElementById("sectionText").textContent =
+    approved
+      ? "Assigned Section: " + current.grade + " - " + current.section
+      : "Your section will appear after school verification.";
+
+  document.getElementById("pendingPanel").classList.toggle("hidden", approved);
+  document.getElementById("studentPanel").classList.toggle("hidden", !approved);
+
+  if (approved) renderStudents();
+}
+
+function simulateApproval() {
+  const section = document.getElementById("demoSection").value.trim();
+
+  if (!section) {
+    alert("Please enter a demo section.");
+    return;
+  }
+
+  current.grade = document.getElementById("demoGrade").value;
+  current.section = section;
+  current.status = "approved";
+
+  save();
+  openApp();
+}
+
+function addStudent() {
+  const name = document.getElementById("studentName").value.trim();
+  const lrn = document.getElementById("studentLrn").value.trim();
+
+  if (!name || !lrn) {
+    document.getElementById("studentMessage").textContent =
+      "Enter a fictional student name and demo LRN.";
+    return;
+  }
+
+  if (data.students.some(s =>
+    s.lrn.toLowerCase() === lrn.toLowerCase()
+  )) {
+    document.getElementById("studentMessage").textContent =
+      "This demo LRN is already registered.";
+    return;
+  }
+
+  const student = {
+    id: "S-" + randomToken(),
+    name,
+    lrn,
+    token: randomToken(),
+    teacherId: current.id,
+    grade: current.grade,
+    section: current.section
+  };
+
+  data.students.push(student);
+  save();
+
+  document.getElementById("studentName").value = "";
+  document.getElementById("studentLrn").value = "";
+
+  document.getElementById("studentMessage").textContent =
+    "Student registered. QR token generated.";
+
+  renderStudents();
+  showQR(student);
+}
+
+function renderStudents() {
+  const list = document.getElementById("studentList");
+
+  const mine = data.students.filter(s =>
+    s.teacherId === current.id
+  );
+
+  list.innerHTML = "";
+
+  if (!mine.length) {
+    list.textContent = "No students registered yet.";
+    return;
+  }
+
+  mine.forEach(student => {
+    const card = document.createElement("div");
+    card.className = "student";
+
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = student.name;
+
+    const details = document.createElement("p");
+    details.className = "muted";
+    details.textContent =
+      "LRN: " + student.lrn + " · " +
+      student.grade + " · " + student.section;
+
+    const button = document.createElement("button");
+    button.textContent = "View QR";
+    button.onclick = () => showQR(student);
+
+    info.append(name, details);
+    card.append(info, button);
+    list.appendChild(card);
+  });
+}
+
+function showQR(student) {
+  if (typeof QRCode === "undefined") {
+    document.getElementById("studentMessage").textContent =
+      "QR library did not load. Check your internet connection and reload.";
+    return;
+  }
+
+  lastQR = student;
+
+  document.getElementById("qrStudentLabel").textContent =
+    student.name + " · " + student.grade + " · " + student.section;
+
+  const box = document.getElementById("qrCanvas");
+  box.innerHTML = "";
+
+  new QRCode(box, {
+    text: student.token,
+    width: 190,
+    height: 190,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  document.getElementById("qrResult").classList.remove("hidden");
+}
+
+function downloadQR() {
+  const box = document.getElementById("qrCanvas");
+  const canvas = box.querySelector("canvas");
+  const img = box.querySelector("img");
+
+  const url = canvas
+    ? canvas.toDataURL("image/png")
+    : (img ? img.src : null);
+
+  if (!url) {
+    alert("QR image is not ready yet.");
+    return;
+  }
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "SchoolQR-" + lastQR.id + ".png";
+  a.click();
+}
+
+function logout() {
+  current = null;
+
+  document.getElementById("appArea").classList.add("hidden");
+  document.getElementById("authArea").classList.remove("hidden");
+
+  document.getElementById("loginPassword").value = "";
+  showLogin();
+}
+</script>
+
+</body>
+</html>
