@@ -544,7 +544,6 @@ function logout() {
 }
 </script>
 
-</body>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -564,5 +563,12 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 
 console.log("School QR Manager Firebase connected!");
-  </script>
+const firebaseStatus = document.createElement("p");
+firebaseStatus.textContent = firebase.apps.length
+  ? "Firebase Connected!"
+  : "Firebase Not Connected";
+firebaseStatus.style.color = "green";
+document.body.appendChild(firebaseStatus);
+</script>
+</body>
 </html>
