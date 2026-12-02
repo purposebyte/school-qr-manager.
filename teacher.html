@@ -485,43 +485,58 @@ async function addStudent() {
 }
   
 
-function renderStudents() {
+
+async function renderStudents() {
   const list = document.getElementById("studentList");
 
-  const mine = data.students.filter(s =>
-    s.teacherId === current.id
-  );
+  list.textContent = "Loading students...";
 
-  list.innerHTML = "";
+  try {
+    const snapshot = await db.collection("students")
+      .where("teacherId", "==", current.id)
+      .get();
 
-  if (!mine.length) {
-    list.textContent = "No students registered yet.";
-    return;
+    list.innerHTML = "";
+
+    if (snapshot.empty) {
+      list.textContent = "No students registered yet.";
+      return;
+    }
+
+    snapshot.forEach(doc => {
+      const student = {
+        id: doc.id,
+        ...doc.data()
+      };
+
+      const card = document.createElement("div");
+      card.className = "student";
+
+      const info = document.createElement("div");
+
+      const name = document.createElement("strong");
+      name.textContent = student.name;
+
+      const details = document.createElement("p");
+      details.className = "muted";
+      details.textContent =
+        "LRN: " + student.lrn + " · " +
+        student.grade + " · " + student.section;
+
+      const button = document.createElement("button");
+      button.textContent = "View QR";
+      button.onclick = () => showQR(student);
+
+      info.append(name, details);
+      card.append(info, button);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    list.textContent = "Could not load students: " + error.message;
   }
-
-  mine.forEach(student => {
-    const card = document.createElement("div");
-    card.className = "student";
-
-    const info = document.createElement("div");
-    const name = document.createElement("strong");
-    name.textContent = student.name;
-
-    const details = document.createElement("p");
-    details.className = "muted";
-    details.textContent =
-      "LRN: " + student.lrn + " · " +
-      student.grade + " · " + student.section;
-
-    const button = document.createElement("button");
-    button.textContent = "View QR";
-    button.onclick = () => showQR(student);
-
-    info.append(name, details);
-    card.append(info, button);
-    list.appendChild(card);
-  });
 }
+  
 
 function showQR(student) {
   if (typeof QRCode === "undefined") {
