@@ -1,1 +1,145 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School QR Manager</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f2f5f9;margin:0;color:#243447}
+header{background:#17324d;color:white;padding:20px}
+main{max-width:750px;margin:20px auto;padding:12px}
+button{padding:12px;border:0;border-radius:8px;background:#2463a6;color:white;font-weight:bold;margin:5px;cursor:pointer}
+input,select{width:100%;padding:11px;margin:5px 0 12px;box-sizing:border-box;border:1px solid #ccd5df;border-radius:7px}
+.panel{background:white;padding:16px;margin:12px 0;border-radius:12px}
+h2{color:#17324d}
+.item{padding:10px;border:1px solid #ddd;border-radius:8px;margin:8px 0}
+.hidden{display:none}
+.note{background:#fff4d6;padding:12px;border-radius:8px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>School QR Manager</h1>
+<p>Admin and Teacher Dashboard — Demo</p>
+</header>
+<main>
+<p class="note">DEMO ONLY: Use fictional student information. This prototype stores information only in this browser. It does not have secure accounts or shared notifications.</p>
+
+<button onclick="show('admin')">Admin</button>
+<button onclick="show('teacher')">Teacher</button>
+
+<section id="admin">
+<div class="panel">
+<h2>Create a Section</h2>
+<label>School level</label>
+<select id="level">
+<option>Kinder</option><option>Elementary</option>
+<option>Junior High School</option><option>Senior High School</option>
+</select>
+<label>Grade</label>
+<select id="grade">
+<option>Kindergarten 1</option><option>Kindergarten 2</option>
+<option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+<option>Grade 4</option><option>Grade 5</option><option>Grade 6</option>
+<option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
+<option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+</select>
+<label>Section name</label>
+<input id="section" placeholder="Example: STEM Newton">
+<label>Adviser</label>
+<input id="adviser" placeholder="Example: Teacher Ana">
+<button onclick="addSection()">Add Section</button>
+<h3>Created Sections</h3>
+<div id="sections">No sections yet.</div>
+</div>
+
+<div class="panel">
+<h2>Teacher Approval</h2>
+<p>Sample teacher: Maria Santos</p>
+<label>Assign section</label>
+<select id="assignment"><option value="">Choose a section</option></select>
+<button onclick="approve()">Approve Teacher</button>
+<p id="status">Status: Pending approval</p>
+</div>
+</section>
+
+<section id="teacher" class="hidden">
+<div class="panel">
+<h2>Teacher Dashboard</h2>
+<p id="assigned">Teacher has not been approved or assigned yet.</p>
+</div>
+<div class="panel">
+<h2>Register a Student</h2>
+<label>Student name</label>
+<input id="studentName" placeholder="Fictional student name">
+<label>Student ID</label>
+<input id="studentId" placeholder="DEMO-001">
+<button onclick="addStudent()">Register Student</button>
+<h3>Registered Students</h3>
+<div id="students">No students yet.</div>
+</div>
+</section>
+</main>
+
+<script>
+const KEY="sqm_dashboard_demo";
+let data={sections:[],approved:false,assignment:"",students:[]};
+try{data={...data,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function show(tab){
+document.getElementById("admin").classList.toggle("hidden",tab!=="admin");
+document.getElementById("teacher").classList.toggle("hidden",tab!=="teacher");
+render();
+}
+function addSection(){
+let section=document.getElementById("section").value.trim();
+let adviser=document.getElementById("adviser").value.trim();
+if(!section||!adviser){alert("Enter a section and adviser.");return}
+data.sections.push({
+level:document.getElementById("level").value,
+grade:document.getElementById("grade").value,
+section,adviser
+});
+document.getElementById("section").value="";
+document.getElementById("adviser").value="";
+save();
+}
+function approve(){
+let value=document.getElementById("assignment").value;
+if(!value){alert("Create and choose a section first.");return}
+data.approved=true;
+data.assignment=value;
+save();
+alert("Demo teacher approved!");
+}
+function addStudent(){
+if(!data.approved){alert("Admin must approve the teacher first.");return}
+let name=document.getElementById("studentName").value.trim();
+let id=document.getElementById("studentId").value.trim();
+if(!name||!id){alert("Enter student name and ID.");return}
+if(data.students.some(s=>s.id===id)){alert("That ID is already used.");return}
+data.students.push({name,id,section:data.assignment});
+document.getElementById("studentName").value="";
+document.getElementById("studentId").value="";
+save();
+}
+function esc(v){
+return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function render(){
+document.getElementById("sections").innerHTML=data.sections.length?
+data.sections.map(s=>`<div class="item"><b>${esc(s.section)}</b><br>${esc(s.grade)} · ${esc(s.level)}<br>Adviser: ${esc(s.adviser)}</div>`).join(""):"No sections yet.";
+let select=document.getElementById("assignment");
+let old=select.value;
+select.innerHTML='<option value="">Choose a section</option>'+data.sections.map(s=>`<option value="${esc(s.section)}">${esc(s.grade)} - ${esc(s.section)}</option>`).join("");
+if(data.sections.some(s=>s.section===old))select.value=old;
+document.getElementById("status").textContent=data.approved?"Status: Approved":"Status: Pending approval";
+document.getElementById("assigned").textContent=data.approved?"Assigned section: "+data.assignment:"Teacher has not been approved or assigned yet.";
+document.getElementById("students").innerHTML=data.students.length?
+data.students.map(s=>`<div class="item"><b>${esc(s.name)}</b><br>ID: ${esc(s.id)}<br>Section: ${esc(s.section)}</div>`).join(""):"No students yet.";
+}
+render();
+</script>
+</body>
+</html>
