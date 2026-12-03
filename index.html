@@ -80,13 +80,22 @@ async function gateLogin() {
       .doc(result.user.uid)
       .get();
 
-    if (!gateDoc.exists ||
-        gateDoc.data().role !== 'gate' ||
-        gateDoc.data().status !== 'approved') {
-      await auth.signOut();
-      message.textContent = 'This account is not an approved gate account.';
-      return;
-    }
+    
+   
+const gateData = gateDoc.exists ? gateDoc.data() : {};
+
+message.textContent =
+  'Debug: Document found = ' + gateDoc.exists +
+  ' | Role = ' + (gateData.role || 'MISSING') +
+  ' | Status = ' + (gateData.status || 'MISSING');
+
+if (!gateDoc.exists ||
+    gateData.role !== 'gate' ||
+    gateData.status !== 'approved') {
+  await auth.signOut();
+  return;
+}
+   
 
     $('loginCard').classList.add('hidden');
     $('scannerCard').classList.remove('hidden');
