@@ -12,7 +12,18 @@
 </style></head>
 <body><div class="wrap">
 <header class="top"><h1>School QR Manager</h1><p>Staff-operated gate scanner · Demonstration only</p></header>
-<section class="card"><h2>1. Scan a student's QR code</h2><p class="muted">A guard or authorized staff member operates this device. Scan one student at a time, then compare the displayed photo with the student before confirming.</p><div id="reader"></div><label for="cameraSelect">Choose camera</label><select id="cameraSelect" class="field"><option value="">Detecting cameras…</option></select><div class="row"><button class="btn" id="startBtn" type="button" onclick="startCamera()">Start camera</button><button class="btn secondary" id="stopBtn" type="button" onclick="stopCamera()" disabled>Stop camera</button></div><p class="muted">If the camera is unavailable, choose the saved QR image below.</p><input class="field" type="file" id="qrFile" accept="image/*" onchange="readQrImage(event)"></section>
+ 
+<section class="card" id="loginCard">
+  <h2>Gate Staff Login</h2>
+  <label>Email</label>
+  <input class="field" id="gateEmail" type="email" placeholder="Enter gate staff email">
+  <label>Password</label>
+  <input class="field" id="gatePassword" type="password" placeholder="Enter password">
+  <button class="btn" type="button" onclick="gateLogin()">Login</button>
+  <p class="muted" id="loginMessage"></p>
+</section>
+ 
+<section class="card hidden" id="scannerCard"><h2>1. Scan a student's QR code</h2><p class="muted">A guard or authorized staff member operates this device. Scan one student at a time, then compare the displayed photo with the student before confirming.</p><div id="reader"></div><label for="cameraSelect">Choose camera</label><select id="cameraSelect" class="field"><option value="">Detecting cameras…</option></select><div class="row"><button class="btn" id="startBtn" type="button" onclick="startCamera()">Start camera</button><button class="btn secondary" id="stopBtn" type="button" onclick="stopCamera()" disabled>Stop camera</button></div><p class="muted">If the camera is unavailable, choose the saved QR image below.</p><input class="field" type="file" id="qrFile" accept="image/*" onchange="readQrImage(event)"></section>
 <section class="card hidden" id="studentCard"><h2>2. Verify student identity</h2><div class="profile"><img class="photo" id="photo" alt="Student photo"><div class="details"><strong id="studentName"></strong><br><span id="studentId"></span><br><span id="studentClass"></span></div></div><div style="margin-top:14px"><span class="type" id="transactionType"></span></div><p class="muted">Check that the person at the gate matches the student photo and details.</p><label style="display:flex;gap:9px;align-items:flex-start;font-weight:normal;margin:12px 0"><input type="checkbox" id="verified" style="margin-top:3px"> I checked the student's identity against the photo.</label><div class="row"><button class="btn green" id="confirmBtn" type="button" onclick="confirmTransaction()" disabled>Confirm transaction</button><button class="btn secondary" id="cancelBtn" type="button" onclick="clearScreen()">Cancel</button></div></section>
 <section class="card"><h2>Gate status</h2><div class="notice" id="status">Ready. No student information is currently displayed.</div><p class="muted">For privacy, this screen does not show a transaction history. Confirmed records are stored only in this browser demo and are not automatically sent to teachers' phones.</p><button class="btn secondary" id="nextBtn" type="button" onclick="clearScreen()">Clear screen / Next student</button></section>
 <section class="card"><h2>Demo limitations</h2><p class="muted">This prototype uses browser storage on this device. It does not yet sync with teacher accounts or send notifications. Real school use needs an approved secure database, staff login, access controls, backups, and a school-approved network setup. Use fictional student records and photos while testing.</p></section>
@@ -49,5 +60,42 @@ async function loadCameras(){const sel=$('cameraSelect');try{if(!window.Html5Qrc
 async function startCamera(){showStatus('Starting selected camera…');if(!window.isSecureContext){showStatus('Camera requires HTTPS. Open the GitHub Pages website.','error');return}if(!window.Html5Qrcode){showStatus('QR camera library did not load. Check internet, then reload.','error');return}try{if(!scanner)scanner=new Html5Qrcode('reader');let id=$('cameraSelect').value;if(!id){const cams=await Html5Qrcode.getCameras();if(!cams.length)throw new Error('No cameras found');const front=cams.find(c=>/front|user|selfie|facetime|前置/i.test(c.label||''));id=(front||cams[0]).id;$('cameraSelect').innerHTML='';cams.forEach((c,i)=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.label||('Camera '+(i+1));$('cameraSelect').appendChild(o)});$('cameraSelect').value=id}await scanner.start(id,{fps:10,qrbox:{width:230,height:230}},decoded=>{try{scanner.pause(true)}catch(e){}processCode(decoded)},()=>{});$('startBtn').disabled=true;$('stopBtn').disabled=false;showStatus('Camera is active. If this is the wrong camera, stop it and choose another camera above.')}catch(e){showStatus('Camera could not start: '+(e.message||e)+'. Check camera permission and HTTPS.','error')}}
 async function stopCamera(){try{if(scanner&&scanner.isScanning)await scanner.stop()}catch(e){}$('startBtn').disabled=false;$('stopBtn').disabled=true;showStatus('Camera stopped.')}
 async function readQrImage(event){const f=event.target.files&&event.target.files[0];if(!f)return;showStatus('QR image selected. Trying to read it…');if(!window.Html5Qrcode){showStatus('QR reader library did not load. Check internet and reload.','error');event.target.value='';return}try{const temp=new Html5Qrcode('reader');const decoded=await temp.scanFile(f,true);processCode(decoded);temp.clear()}catch(e){showStatus('Could not read this image. Use a clear QR image, and make sure its student record is saved in this same browser.','error')}event.target.value=''}
+
+async function gateLogin() {
+  const email = $('gateEmail').value.trim();
+  const password = $('gatePassword').value;
+  const message = $('loginMessage');
+
+  if (!email || !password) {
+    message.textContent = 'Enter your email and password.';
+    return;
+  }
+
+  message.textContent = 'Checking login...';
+
+  try {
+    const result = await auth.signInWithEmailAndPassword(email, password);
+
+    const gateDoc = await db.collection('gateUsers')
+      .doc(result.user.uid)
+      .get();
+
+    if (!gateDoc.exists ||
+        gateDoc.data().role !== 'gate' ||
+        gateDoc.data().status !== 'approved') {
+      await auth.signOut();
+      message.textContent = 'This account is not an approved gate account.';
+      return;
+    }
+
+    $('loginCard').classList.add('hidden');
+    $('scannerCard').classList.remove('hidden');
+    showStatus('Gate staff logged in. Scanner is ready.');
+
+  } catch (error) {
+    message.textContent = 'Login failed: ' + error.message;
+  }
+}
+ 
 window.startCamera=startCamera;window.stopCamera=stopCamera;window.readQrImage=readQrImage;window.confirmTransaction=confirmTransaction;window.clearScreen=clearScreen;window.addEventListener('load',loadCameras);
 </script></body></html>
