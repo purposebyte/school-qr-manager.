@@ -18,7 +18,22 @@
 <section class="card"><h2>Demo limitations</h2><p class="muted">This prototype uses browser storage on this device. It does not yet sync with teacher accounts or send notifications. Real school use needs an approved secure database, staff login, access controls, backups, and a school-approved network setup. Use fictional student records and photos while testing.</p></section>
 <footer>School QR Manager · Staff gate demo</footer></div>
 <script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCNk0RS4QQQ49n56QXw_uss4PbB7jRITWk",
+  authDomain: "school-qr-manager.firebaseapp.com",
+  projectId: "school-qr-manager",
+  storageBucket: "school-qr-manager.firebasestorage.app",
+  messagingSenderId: "520917751210",
+  appId: "1:520917751210:web:deba9a41b92b495b0987d3"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
 const STUDENTS_KEY='sqm_students_demo_v1', TX_KEY='sqm_gate_transactions_demo_v1', STATE_KEY='sqm_gate_state_demo_v1';
+ 
 let scanner=null, currentStudent=null;
 const $=id=>document.getElementById(id);
 function getStudents(){try{return JSON.parse(localStorage.getItem(STUDENTS_KEY)||'[]')}catch(e){return []}}
