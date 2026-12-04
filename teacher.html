@@ -8,6 +8,59 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+/* Teacher Profile */
+.teacher-profile {
+  background: white;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 15px 0;
+  border: 1px solid #dbe3ed;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+}
+
+.teacher-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e8eef7;
+  border: 3px solid #dbeafe;
+}
+
+.teacher-info h3 {
+  margin: 0 0 6px;
+  color: #17324d;
+}
+
+.teacher-info p {
+  margin: 4px 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.profile-status {
+  display: inline-block;
+  background: #dcfce7;
+  color: #15803d;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 12px;
+  }
+
+  .teacher-profile {
+    padding: 14px;
+  }
+}
+  
 <style>
 body {
   font-family: Arial, sans-serif;
