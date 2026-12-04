@@ -493,8 +493,11 @@ function openApp() {
       : "Your section will appear after school verification.";
 
   document.getElementById("pendingPanel").classList.toggle("hidden", approved);
-  document.getElementById("studentPanel").classList.toggle("hidden", !approved);
 
+document.getElementById("studentPanel").classList.toggle("hidden", !approved);
+document.getElementById("registerStudentPanel").classList.add("hidden");
+document.getElementById("myStudentsPanel").classList.add("hidden");
+document.getElementById("qrResult").classList.add("hidden");
   if (approved) renderStudents();
 }
 
@@ -514,7 +517,27 @@ function simulateApproval() {
   openApp();
 }
 
+function showStudentRegistration() {
+  document.getElementById("studentPanel").classList.add("hidden");
+  document.getElementById("myStudentsPanel").classList.add("hidden");
+  document.getElementById("registerStudentPanel").classList.remove("hidden");
+}
 
+function showMyStudents() {
+  document.getElementById("studentPanel").classList.add("hidden");
+  document.getElementById("registerStudentPanel").classList.add("hidden");
+  document.getElementById("myStudentsPanel").classList.remove("hidden");
+
+  renderStudents();
+}
+
+function backToStudentDashboard() {
+  document.getElementById("registerStudentPanel").classList.add("hidden");
+  document.getElementById("myStudentsPanel").classList.add("hidden");
+  document.getElementById("qrResult").classList.add("hidden");
+  document.getElementById("studentPanel").classList.remove("hidden");
+}
+  
 async function addStudent() {
   const name = document.getElementById("studentName").value.trim();
   const lrn = document.getElementById("studentLrn").value.trim();
