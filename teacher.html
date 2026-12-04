@@ -717,8 +717,31 @@ if (student.photo) {
       button.textContent = "View QR";
       button.onclick = () => showQR(student);
 
+const removeButton = document.createElement("button");
+removeButton.textContent = "Remove Student";
+removeButton.className = "secondary";
+
+removeButton.onclick = async () => {
+  const confirmDelete = confirm(
+    "Are you sure you want to remove this student?"
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    await db.collection("students")
+      .doc(student.id)
+      .delete();
+
+    alert("Student removed successfully.");
+    renderStudents();
+
+  } catch (error) {
+    alert("Could not remove student: " + error.message);
+  }
+};
       info.append(name, details);
-      card.append(info, button);
+      card.append(info, button, removeButton);
       list.appendChild(card);
     });
 
