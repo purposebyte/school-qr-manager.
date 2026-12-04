@@ -365,11 +365,35 @@ button {
 <section class="panel hidden" id="studentPanel">
   <h2>Teacher Dashboard</h2>
   <p class="muted">Manage your students here.</p>
-<div class="panel" id="notificationPanel" style="display:none;">
-  <h3>Notifications</h3>
-  <div id="notificationList">
-    <p class="muted">No notifications yet.</p>
+<div id="notificationPanel" style="
+  display:none;
+  background:white;
+  border:1px solid #e2e8f0;
+  border-radius:16px;
+  padding:18px;
+  margin:15px 0;
+  box-shadow:0 5px 18px rgba(0,0,0,0.06);
+">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <h3 style="margin:0;color:#172554;">Notifications</h3>
+      <p style="margin:5px 0;color:#64748b;font-size:13px;">
+        Recent student activity
+      </p>
+    </div>
+    <span style="font-size:24px;">🔔</span>
   </div>
+
+  <hr style="border:0;border-top:1px solid #e2e8f0;margin:15px 0;">
+
+  <div id="notificationList">
+    <div style="text-align:center;padding:25px 10px;color:#94a3b8;">
+      <div style="font-size:32px;">📭</div>
+      <p style="margin-bottom:0;">No notifications yet</p>
+    </div>
+  </div>
+
 </div>
   <button onclick="showStudentRegistration()">
     + Register Student
