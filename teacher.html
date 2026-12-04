@@ -88,6 +88,30 @@ button {
   padding: 12px;
   display: inline-block;
 }
+
+.student {
+  display: grid;
+  grid-template-columns: 75px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.student-photo {
+  width: 75px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 10px;
+  grid-column: 1;
+}
+
+.student-info {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.student button {
+  grid-column: 1 / -1;
+}
   
 /* TEACHER PROFILE */
 .teacher-profile {
@@ -664,8 +688,10 @@ async function renderStudents() {
       card.className = "student";
 
       const info = document.createElement("div");
+info.className = "student-info";
 
       const photo = document.createElement("img");
+photo.className = "student-photo";
 photo.src = student.photo || "";
 photo.alt = "Student photo";
 photo.style.width = "75px";
@@ -674,8 +700,9 @@ photo.style.objectFit = "cover";
 photo.style.borderRadius = "8px";
 photo.style.marginBottom = "8px";
       
+
 if (student.photo) {
-  info.appendChild(photo);
+  card.appendChild(photo);
 }
       const name = document.createElement("strong");
       name.textContent = student.name;
