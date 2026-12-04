@@ -740,6 +740,59 @@ removeButton.onclick = async () => {
     alert("Could not remove student: " + error.message);
   }
 };
+const photoInput = document.createElement("input");
+photoInput.type = "file";
+photoInput.accept = "image/*";
+photoInput.style.display = "none";
+
+const changePhotoButton = document.createElement("button");
+changePhotoButton.textContent = "Change Photo";
+changePhotoButton.className = "secondary";
+
+changePhotoButton.onclick = () => photoInput.click();
+
+photoInput.onchange = async () => {
+  const file = photoInput.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = async () => {
+    const img = new Image();
+
+    img.onload = async () => {
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(350 / img.width, 350 / img.height, 1);
+
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+
+      canvas.getContext("2d").drawImage(
+        img, 0, 0, canvas.width, canvas.height
+      );
+
+      try {
+        await db.collection("students").doc(student.id).update({
+          photo: canvas.toDataURL("image/jpeg", 0.55)
+        });
+
+        alert("Student photo updated!");
+        renderStudents();
+      } catch (error) {
+        alert("Could not update photo: " + error.message);
+      }
+    };
+
+    img.src = reader.result;
+  };
+
+  reader.readAsDataURL(file);
+};
       info.append(name, details);
       card.append(info, button, removeButton);
       list.appendChild(card);
