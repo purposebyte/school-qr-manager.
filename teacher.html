@@ -77,11 +77,39 @@ button {
   font-weight: bold;
 }
 .approved { color: #15803d; }
-.student {
+
+  .student {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 12px;
   border: 1px solid #dbe3ed;
   border-radius: 8px;
   padding: 12px;
   margin-top: 10px;
+}
+
+.photo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  grid-column: 1;
+}
+
+.student-photo {
+  width: 75px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.student-info {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.student > button {
+  grid-column: 1 / -1;
 }
 #qrCanvas {
   background: white;
@@ -104,12 +132,11 @@ button {
   grid-column: 1;
 }
 
-.student-info {
-  grid-column: 2;
-  min-width: 0;
-}
+ .student > button {
+  grid-column: 1 / -1;
+  }
 
-.student button {
+  .student button {
   grid-column: 1 / -1;
 }
   
@@ -701,8 +728,21 @@ photo.style.borderRadius = "8px";
 photo.style.marginBottom = "8px";
       
 
+const photoContainer = document.createElement("div");
+const changePhotoButton = document.createElement("button");
+changePhotoButton.textContent = "Edit Photo";
+changePhotoButton.className = "secondary";
+changePhotoButton.style.fontSize = "11px";
+changePhotoButton.style.padding = "5px 8px";
+changePhotoButton.style.marginTop = "5px";
+
+changePhotoButton.onclick = () => photoInput.click();
+
+photoContainer.appendChild(changePhotoButton);
+photoContainer.appendChild(photoInput);
+
 if (student.photo) {
-  card.appendChild(photo);
+  photoContainer.appendChild(photo);
 }
       const name = document.createElement("strong");
       name.textContent = student.name;
@@ -744,13 +784,6 @@ const photoInput = document.createElement("input");
 photoInput.type = "file";
 photoInput.accept = "image/*";
 photoInput.style.display = "none";
-
-const changePhotoButton = document.createElement("button");
-changePhotoButton.textContent = "Change Photo";
-changePhotoButton.className = "secondary";
-
-changePhotoButton.onclick = () => photoInput.click();
-
 photoInput.onchange = async () => {
   const file = photoInput.files[0];
   if (!file) return;
@@ -794,7 +827,12 @@ photoInput.onchange = async () => {
   reader.readAsDataURL(file);
 };
       info.append(name, details);
-      card.append(info, button, removeButton);
+      card.append(
+  photoContainer,
+  info,
+  button,
+  removeButton
+);
       list.appendChild(card);
     });
 
