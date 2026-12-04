@@ -472,8 +472,7 @@ function openApp() {
     approved ? "Verified by School" : "Pending Verification";
 
   document.getElementById("accountStatus").className =
-    approved ? "approved" : "status";
-
+    approved ? "profile-status approved" : "profile-status status";
   document.getElementById("sectionText").textContent =
     approved
       ? "Assigned Section: " + current.grade + " - " + current.section
