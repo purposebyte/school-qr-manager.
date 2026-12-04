@@ -467,7 +467,9 @@ async function addStudent() {
       section: current.section
     };
 
-    const docRef = await db.collection("students").add(student);
+    await db.collection("students").doc(token).set(student);
+
+student.id = token;
 
     student.id = docRef.id;
 
