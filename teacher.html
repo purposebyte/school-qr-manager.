@@ -293,57 +293,71 @@ button {
     </p>
   </section>
 
-  <!-- STUDENT REGISTRATION -->
 
-  <section class="panel hidden" id="studentPanel">
-    <h2>Register Student</h2>
+<!-- STUDENT DASHBOARD MENU -->
 
-    <p class="muted">
-      Students will automatically belong to your assigned section.
-    </p>
+<section class="panel hidden" id="studentPanel">
+  <h2>Teacher Dashboard</h2>
+  <p class="muted">Manage your students here.</p>
 
-    <label>Student Full Name</label>
-    <input id="studentName"
-      placeholder="Juan Dela Cruz">
+  <button onclick="showStudentRegistration()">
+    + Register Student
+  </button>
 
-    <label>Student LRN (Demo)</label>
-    <input id="studentLrn"
-      placeholder="DEMO-001">
-    
-    <label>Student Photo</label>
-<input id="studentPhoto" type="file" accept="image/*">
+  <button class="secondary" onclick="showMyStudents()">
+    My Students
+  </button>
+</section>
 
-    <button onclick="addStudent()">
-      Register Student and Generate QR
+<!-- REGISTER STUDENT -->
+
+<section class="panel hidden" id="registerStudentPanel">
+  <h2>Register Student</h2>
+
+  <label>Student Full Name</label>
+  <input id="studentName" placeholder="Juan Dela Cruz">
+
+  <label>Student LRN (Demo)</label>
+  <input id="studentLrn" placeholder="DEMO-001">
+
+  <label>Student Photo</label>
+  <input id="studentPhoto" type="file" accept="image/*">
+
+  <button onclick="addStudent()">
+    Register Student and Generate QR
+  </button>
+
+  <p id="studentMessage"></p>
+
+  <button class="secondary" onclick="backToStudentDashboard()">
+    Back to Dashboard
+  </button>
+</section>
+
+<!-- MY STUDENTS -->
+
+<section class="panel hidden" id="myStudentsPanel">
+  <h2>My Students</h2>
+  <div id="studentList"></div>
+
+  <button class="secondary" onclick="backToStudentDashboard()">
+    Back to Dashboard
+  </button>
+
+  <section id="qrResult" class="panel hidden">
+    <h3>Student QR Code</h3>
+    <p id="qrStudentLabel" class="muted"></p>
+    <div id="qrCanvas"></div>
+
+    <button onclick="downloadQR()">Download QR Image</button>
+
+    <button class="secondary"
+      onclick="document.getElementById('qrResult').classList.add('hidden')">
+      Close
     </button>
-
-    <p id="studentMessage"></p>
-
-    <h3>Registered Students</h3>
-    <div id="studentList"></div>
-
-    <section id="qrResult" class="panel hidden">
-      <h3>Student QR Code</h3>
-      <p id="qrStudentLabel" class="muted"></p>
-
-      <div id="qrCanvas"></div>
-
-      <p class="muted">
-        This QR contains a random token only,
-        not the student's name or LRN.
-      </p>
-
-      <button onclick="downloadQR()">
-        Download QR Image
-      </button>
-
-      <button class="secondary"
-        onclick="document.getElementById('qrResult').classList.add('hidden')">
-        Close
-      </button>
-    </section>
-
   </section>
+</section>
+  
 
 </div>
 </main>
