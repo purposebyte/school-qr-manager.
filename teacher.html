@@ -215,8 +215,23 @@ button {
 <body>
 
 <header>
-  <h2 style="color:white;margin:0">School QR Manager</h2>
-  <p>Teacher Portal</p>
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <div>
+      <h2 style="color:white;margin:0">School QR Manager</h2>
+      <p>Teacher Portal</p>
+    </div>
+
+    <button id="notificationBell"
+      class="secondary"
+      onclick="openNotifications()"
+      style="position:relative; width:auto; font-size:20px;">
+      🔔
+      <span id="notificationCount"
+        style="background:red;color:white;border-radius:50%;padding:2px 6px;font-size:11px;">
+        0
+      </span>
+    </button>
+  </div>
 </header>
 
 <main>
@@ -350,7 +365,12 @@ button {
 <section class="panel hidden" id="studentPanel">
   <h2>Teacher Dashboard</h2>
   <p class="muted">Manage your students here.</p>
-
+<div class="panel" id="notificationPanel" style="display:none;">
+  <h3>Notifications</h3>
+  <div id="notificationList">
+    <p class="muted">No notifications yet.</p>
+  </div>
+</div>
   <button onclick="showStudentRegistration()">
     + Register Student
   </button>
@@ -918,6 +938,17 @@ function logout() {
   document.getElementById("loginPassword").value = "";
   showLogin();
 }
+
+function openNotifications() {
+  const panel = document.getElementById("notificationPanel");
+
+  if (panel.style.display === "none") {
+    panel.style.display = "block";
+  } else {
+    panel.style.display = "none";
+  }
+}
+  
 </script>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
