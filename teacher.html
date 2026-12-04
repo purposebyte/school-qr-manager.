@@ -625,9 +625,11 @@ student.id = token;
 
     message.textContent = "Student saved to Firebase. QR token generated.";
 
-    renderStudents();
-    showQR(student);
+    document.getElementById("studentPhoto").value = "";
 
+showMyStudents();
+showQR(student);
+    
   } catch (error) {
     message.textContent = "Could not save student: " + error.message;
   }
