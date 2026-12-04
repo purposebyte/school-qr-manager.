@@ -224,7 +224,8 @@ button {
     <button id="notificationBell"
   onclick="openNotifications()"
   style="
-    position:relative;
+  display:none;
+  position:relative;
     width:46px;
     height:46px;
     border:none;
@@ -591,6 +592,7 @@ async function login() {
 function openApp() {
   document.getElementById("authArea").classList.add("hidden");
   document.getElementById("appArea").classList.remove("hidden");
+  document.getElementById("notificationBell").style.display = "flex";
 
   document.getElementById("welcome").textContent =
     "Welcome, " + current.name;
@@ -979,6 +981,7 @@ function downloadQR() {
 function logout() {
   current = null;
 
+  document.getElementById("notificationBell").style.display = "none";
   document.getElementById("appArea").classList.add("hidden");
   document.getElementById("authArea").classList.remove("hidden");
 
