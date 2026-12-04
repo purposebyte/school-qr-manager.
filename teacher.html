@@ -217,21 +217,24 @@ button {
 
 <div id="appArea" class="hidden">
 
-  <section class="panel">
-    <h2 id="welcome"></h2>
-    <p id="teacherEmailView" class="muted"></p>
+  <section class="teacher-profile">
+    <div class="teacher-avatar"
+      style="display:flex;align-items:center;justify-content:center;font-size:30px;">
+      👤
+    </div>
 
-    <p>Account Status:
-      <span id="accountStatus" class="status">
+    <div class="teacher-info">
+      <h3 id="welcome"></h3>
+      <p id="teacherEmailView"></p>
+      <p id="sectionText"></p>
+      <span id="accountStatus" class="profile-status">
         Pending Verification
       </span>
-    </p>
-
-    <p id="sectionText" class="muted"></p>
-
-    <button class="secondary"
-      onclick="logout()">Log Out</button>
+    </div>
   </section>
+
+  <button class="secondary"
+    onclick="logout()">Log Out</button>
 
   <!-- SCHOOL VERIFICATION DEMO -->
 
