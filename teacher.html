@@ -989,13 +989,52 @@ function logout() {
   showLogin();
 }
 
-function openNotifications() {
+async function openNotifications() {
   const panel = document.getElementById("notificationPanel");
+  const list = document.getElementById("notificationList");
 
-  if (panel.style.display === "none") {
-    panel.style.display = "block";
-  } else {
+  if (panel.style.display !== "none") {
     panel.style.display = "none";
+    return;
+  }
+
+  panel.style.display = "block";
+  list.textContent = "Loading notifications...";
+
+  try {
+    const snapshot = await db.collection("notifications")
+      .where("teacherId", "==", current.id)
+      .get();
+
+    list.innerHTML = "";
+
+    if (snapshot.empty) {
+      list.textContent = "No notifications yet.";
+      return;
+    }
+
+    snapshot.forEach(doc => {
+      const item = doc.data();
+
+      const card = document.createElement("div");
+      card.style.padding = "12px";
+      card.style.borderBottom = "1px solid #e2e8f0";
+
+      const title = document.createElement("strong");
+      title.textContent = item.studentName || "Student";
+
+      const details = document.createElement("p");
+      details.textContent =
+        (item.type || "ACTIVITY") + " · " +
+        (item.read ? "Read" : "Unread");
+
+      card.append(title, details);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    list.textContent =
+      "Could not load notifications: " + error.message;
   }
 }
   
