@@ -774,10 +774,11 @@ async function renderStudents() {
     }
 
     snapshot.forEach(doc => {
+      
       const student = {
-        id: doc.id,
-        ...doc.data()
-      };
+  ...doc.data(),
+  id: doc.id
+};
 
       const card = document.createElement("div");
       card.className = "student";
@@ -948,7 +949,7 @@ if (oldPhoto) oldPhoto.remove();
   box.innerHTML = "";
 
   new QRCode(box, {
-    text: student.id || student.token,
+    text: student.id,
     width: 190,
     height: 190,
     correctLevel: QRCode.CorrectLevel.H
