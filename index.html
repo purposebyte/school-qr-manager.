@@ -52,9 +52,58 @@ function pick(o,ks){for(const k of ks){if(o&&o[k]!==undefined&&o[k]!==null&&o[k]
 function tokenOf(s){return String(pick(s,['qrToken','token','qrCode','qr','code','uniqueToken','studentToken']))}
 function showStatus(m,k=''){ $('status').className='notice '+k; $('status').textContent=m }
 function clearScreen(){currentStudent=null;$('studentCard').classList.add('hidden');$('verified').checked=false;$('confirmBtn').disabled=true;$('photo').removeAttribute('src');showStatus('Ready. No student information is currently displayed.')}
-function processCode(raw){let value=String(raw||'').trim();try{const j=JSON.parse(value);value=String(pick(j,['token','qrToken','studentToken','code'])||value)}catch(e){};const student=getStudents().find(s=>tokenOf(s)===value||String(pick(s,['studentId','id','studentID']))===value);if(!student){showStatus('QR read, but no matching student record was found in this browser. Register the sample student in this same browser first.','error');return}
- currentStudent=student;const id=String(pick(student,['studentId','id','studentID']));const name=pick(student,['fullName','name','studentName'])||'Unnamed student';const state=JSON.parse(localStorage.getItem(STATE_KEY)||'{}');const next=state[id||name]?'EXIT':'ENTRY';$('studentName').textContent=name;$('studentId').textContent=id?'Student ID: '+id:'';$('studentClass').textContent=[pick(student,['grade','yearLevel','level']),pick(student,['section','sectionName'])].filter(Boolean).join(' · ');$('photo').src=pick(student,['photo','photoData','image','studentPhoto','photoUrl'])||'';$('transactionType').textContent='NEXT TRANSACTION: '+next;$('studentCard').classList.remove('hidden');showStatus('Student found. Check the photo and details, then confirm.');}
-$('verified').addEventListener('change',()=>{$('confirmBtn').disabled=!$('verified').checked||!currentStudent});
+
+async function processCode(raw) {
+  let value = String(raw || '').trim();
+
+  try {
+    const j = JSON.parse(value);
+    value = String(pick(j, ['token', 'qrToken', 'studentToken', 'code']) || value);
+  } catch (e) {}
+
+  try {
+    showStatus('Searching for student...');
+
+    const doc = await db.collection('students').doc(value).get();
+
+    if (!doc.exists) {
+      showStatus('Student not found in Firestore. Check the QR code.', 'error');
+      return;
+    }
+
+    const student = doc.data();
+    student.id = doc.id;
+    student.studentId = doc.id;
+
+    currentStudent = student;
+
+    const id = doc.id;
+    const name = student.name || 'Unnamed student';
+
+    let state = {};
+    try {
+      state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+    } catch (e) {}
+
+    const next = state[id] ? 'EXIT' : 'ENTRY';
+
+    $('studentName').textContent = name;
+    $('studentId').textContent = 'Student ID: ' + (student.lrn || id);
+    $('studentClass').textContent =
+      [student.grade, student.section].filter(Boolean).join(' · ');
+
+    $('photo').src = student.photo || '';
+    $('transactionType').textContent = 'NEXT TRANSACTION: ' + next;
+
+    $('studentCard').classList.remove('hidden');
+    showStatus('Student found. Check the photo and details, then confirm.');
+
+  } catch (error) {
+    showStatus('Could not load student: ' + error.message, 'error');
+  }
+}
+ 
+ $('verified').addEventListener('change',()=>{$('confirmBtn').disabled=!$('verified').checked||!currentStudent});
 function confirmTransaction(){if(!currentStudent||!$('verified').checked)return;const id=String(pick(currentStudent,['studentId','id','studentID'])||pick(currentStudent,['fullName','name','studentName']));let state={};let tx=[];try{state=JSON.parse(localStorage.getItem(STATE_KEY)||'{}')}catch(e){}try{tx=JSON.parse(localStorage.getItem(TX_KEY)||'[]')}catch(e){}const type=state[id]?'EXIT':'ENTRY';tx.push({studentId:id,studentName:pick(currentStudent,['fullName','name','studentName']),type,timestamp:new Date().toISOString(),verified:true,source:'staff-gate-demo'});localStorage.setItem(TX_KEY,JSON.stringify(tx));if(type==='ENTRY')state[id]=true;else delete state[id];localStorage.setItem(STATE_KEY,JSON.stringify(state));currentStudent=null;$('studentCard').classList.add('hidden');$('verified').checked=false;$('confirmBtn').disabled=true;showStatus('Confirmed: '+type+'. Saved on this device only. Tap Next student before continuing.','success')}
 async function loadCameras(){const sel=$('cameraSelect');try{if(!window.Html5Qrcode){sel.innerHTML='<option value="">QR library unavailable</option>';return}const cams=await Html5Qrcode.getCameras();sel.innerHTML='';if(!cams.length){sel.innerHTML='<option value="">No cameras found</option>';return}cams.forEach((c,i)=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.label||('Camera '+(i+1));sel.appendChild(o)});const front=cams.find(c=>/front|user|selfie|facetime|前置/i.test(c.label||''));if(front)sel.value=front.id;else if(cams.length>1)sel.selectedIndex=0;showStatus('Cameras detected. Choose the front-facing camera from the list, then tap Start camera.')}catch(e){sel.innerHTML='<option value="">Allow camera access, then reload</option>';showStatus('Could not list cameras yet. Tap Start camera and allow permission.','error')}}
 async function startCamera(){showStatus('Starting selected camera…');if(!window.isSecureContext){showStatus('Camera requires HTTPS. Open the GitHub Pages website.','error');return}if(!window.Html5Qrcode){showStatus('QR camera library did not load. Check internet, then reload.','error');return}try{if(!scanner)scanner=new Html5Qrcode('reader');let id=$('cameraSelect').value;if(!id){const cams=await Html5Qrcode.getCameras();if(!cams.length)throw new Error('No cameras found');const front=cams.find(c=>/front|user|selfie|facetime|前置/i.test(c.label||''));id=(front||cams[0]).id;$('cameraSelect').innerHTML='';cams.forEach((c,i)=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.label||('Camera '+(i+1));$('cameraSelect').appendChild(o)});$('cameraSelect').value=id}await scanner.start(id,{fps:10,qrbox:{width:230,height:230}},decoded=>{try{scanner.pause(true)}catch(e){}processCode(decoded)},()=>{});$('startBtn').disabled=true;$('stopBtn').disabled=false;showStatus('Camera is active. If this is the wrong camera, stop it and choose another camera above.')}catch(e){showStatus('Camera could not start: '+(e.message||e)+'. Check camera permission and HTTPS.','error')}}
