@@ -991,6 +991,7 @@ function logout() {
   showLogin();
 }
 
+
 async function openNotifications() {
   const panel = document.getElementById("notificationPanel");
   const list = document.getElementById("notificationList");
@@ -1028,8 +1029,60 @@ async function openNotifications() {
       const details = document.createElement("p");
       details.textContent =
         (item.type || "ACTIVITY") + " · " +
+        (item.status || "No status") + " · " +
         (item.read ? "Read" : "Unread");
 
+      card.append(title, details);
+
+      // EXIT APPROVAL BUTTONS
+      if (item.type === "EXIT" && item.status === "pending") {
+
+        const approveButton = document.createElement("button");
+        approveButton.textContent = "Approve";
+        approveButton.style.background = "#16a34a";
+        approveButton.style.color = "white";
+
+        approveButton.onclick = async () => {
+          try {
+            await doc.ref.update({ status: "approved" });
+            item.status = "approved";
+            details.textContent = "EXIT · approved · " +
+              (item.read ? "Read" : "Unread");
+
+            approveButton.disabled = true;
+            rejectButton.disabled = true;
+
+            alert("Exit request approved!");
+          } catch (error) {
+            alert("Could not approve: " + error.message);
+          }
+        };
+
+        const rejectButton = document.createElement("button");
+        rejectButton.textContent = "Reject";
+        rejectButton.style.background = "#dc2626";
+        rejectButton.style.color = "white";
+
+        rejectButton.onclick = async () => {
+          try {
+            await doc.ref.update({ status: "rejected" });
+            item.status = "rejected";
+            details.textContent = "EXIT · rejected · " +
+              (item.read ? "Read" : "Unread");
+
+            approveButton.disabled = true;
+            rejectButton.disabled = true;
+
+            alert("Exit request rejected!");
+          } catch (error) {
+            alert("Could not reject: " + error.message);
+          }
+        };
+
+        card.append(approveButton, rejectButton);
+      }
+
+      // MARK AS READ
       const readButton = document.createElement("button");
       readButton.textContent = item.read ? "Already Read" : "Mark as Read";
       readButton.disabled = item.read;
@@ -1037,9 +1090,13 @@ async function openNotifications() {
       readButton.onclick = async () => {
         try {
           await doc.ref.update({ read: true });
+          item.read = true;
           await updateNotificationCount();
+
           details.textContent =
-            (item.type || "ACTIVITY") + " · Read";
+            (item.type || "ACTIVITY") + " · " +
+            (item.status || "No status") + " · Read";
+
           readButton.textContent = "Already Read";
           readButton.disabled = true;
         } catch (error) {
@@ -1047,6 +1104,7 @@ async function openNotifications() {
         }
       };
 
+      // DELETE
       const deleteButton = document.createElement("button");
       deleteButton.textContent = "Delete";
 
@@ -1066,7 +1124,7 @@ async function openNotifications() {
         }
       };
 
-      card.append(title, details, readButton, deleteButton);
+      card.append(readButton, deleteButton);
       list.appendChild(card);
     });
 
