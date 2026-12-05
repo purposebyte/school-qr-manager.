@@ -948,7 +948,7 @@ if (oldPhoto) oldPhoto.remove();
   box.innerHTML = "";
 
   new QRCode(box, {
-    text: student.token,
+    text: student.id || student.token,
     width: 190,
     height: 190,
     correctLevel: QRCode.CorrectLevel.H
