@@ -9,6 +9,31 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 45px;
+  box-sizing: border-box;
+}
+
+.eye-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 5px;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 body {
   font-family: Arial, sans-serif;
   background: #f4f7fb;
@@ -280,11 +305,15 @@ button {
       placeholder="teacher@example.com">
 
     <label>Password</label>
-<div class="password-box">
+<div class="password-wrapper">
   <input id="loginPassword" type="password">
-  <button type="button"
+  <button type="button" class="eye-btn"
     onclick="togglePassword('loginPassword', this)">
-    👁
+    <svg viewBox="0 0 24 24" width="20" height="20"
+         fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
   </button>
 </div>
 
@@ -310,11 +339,15 @@ button {
       placeholder="teacher@school.edu">
 
     <label>Create Password</label>
-<div class="password-box">
+<div class="password-wrapper">
   <input id="teacherPassword" type="password">
-  <button type="button"
+  <button type="button" class="eye-btn"
     onclick="togglePassword('teacherPassword', this)">
-    👁
+    <svg viewBox="0 0 24 24" width="20" height="20"
+         fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
   </button>
 </div>
 
