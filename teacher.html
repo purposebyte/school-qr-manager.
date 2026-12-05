@@ -280,7 +280,13 @@ button {
       placeholder="teacher@example.com">
 
     <label>Password</label>
-    <input id="loginPassword" type="password">
+<div class="password-box">
+  <input id="loginPassword" type="password">
+  <button type="button"
+    onclick="togglePassword('loginPassword', this)">
+    👁
+  </button>
+</div>
 
     <button onclick="login()">Sign In</button>
 
@@ -304,7 +310,13 @@ button {
       placeholder="teacher@school.edu">
 
     <label>Create Password</label>
-    <input id="teacherPassword" type="password">
+<div class="password-box">
+  <input id="teacherPassword" type="password">
+  <button type="button"
+    onclick="togglePassword('teacherPassword', this)">
+    👁
+  </button>
+</div>
 
     <button onclick="registerTeacher()">
       Submit Registration
@@ -1182,6 +1194,19 @@ firebaseStatus.textContent = firebase.apps.length
   : "Firebase Not Connected";
 firebaseStatus.style.color = "green";
 document.body.appendChild(firebaseStatus);
+
+function togglePassword(inputId, button) {
+  const input = document.getElementById(inputId);
+
+  if (input.type === "password") {
+    input.type = "text";
+    button.textContent = "🙈";
+  } else {
+    input.type = "password";
+    button.textContent = "👁";
+  }
+}
+    
 </script>
 </body>
 </html>
