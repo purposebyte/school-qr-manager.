@@ -213,24 +213,33 @@ button {
   box-shadow: 0 3px 10px rgba(0,0,0,0.04);
 }
 
+.teacher-photo-area {
+  width: 130px;
+  min-width: 130px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  }
+  
 .teacher-avatar {
-  width: 100px !important;
-  height: 100px !important;
-  min-width: 100px !important;
-  min-height: 100px !important;
+  width: 110px !important;
+  height: 110px !important;
+  min-width: 110px !important;
+  min-height: 110px !important;
   border-radius: 50%;
   object-fit: cover;
   display: block;
   margin: 0 auto 12px;
 }
 
-.teacher-profile button {
-  width: 110px;
-  padding: 8px 5px;
-  font-size: 13px;
+.teacher-profile .teacher-photo-area button {
+  width: 100px;
+  padding: 7px 4px;
+  font-size: 12px;
   display: block;
   margin: 10px auto;
-}
+  }
 
 .teacher-info {
   min-width: 0;
@@ -416,7 +425,7 @@ button {
 <div id="appArea" class="hidden">
 
   <section class="teacher-profile">
-    <div>
+    <div class="teacher-photo-area">
   <img id="teacherAvatar" class="teacher-avatar"
     alt="Teacher profile photo">
 
