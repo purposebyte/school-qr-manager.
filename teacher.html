@@ -238,20 +238,23 @@ button {
     justify-content:center;
   ">
   🔔
+    ">
+  🔔
   <span id="notificationCount" style="
+    display:none;
     position:absolute;
-    top:-3px;
-    right:-3px;
+    top:-4px;
+    right:-4px;
     background:#ef4444;
     color:white;
-    border:2px solid white;
+    font-size:11px;
+    font-weight:bold;
+    min-width:19px;
+    height:19px;
     border-radius:50%;
-    min-width:17px;
-    height:17px;
-    font-size:10px;
-    display:flex;
     align-items:center;
     justify-content:center;
+    padding:2px;
   ">0</span>
     </button>
   </div>
@@ -582,6 +585,7 @@ async function login() {
     };
 
     openApp();
+    updateNotificationCount();
 
   } catch (error) {
     message.textContent = "Login error: " + error.message;
@@ -1035,6 +1039,7 @@ async function openNotifications() {
       readButton.onclick = async () => {
         try {
           await doc.ref.update({ read: true });
+          await updateNotificationCount();
           details.textContent =
             (item.type || "ACTIVITY") + " · Read";
           readButton.textContent = "Already Read";
@@ -1053,6 +1058,7 @@ async function openNotifications() {
         try {
           await doc.ref.delete();
           card.remove();
+          await updateNotificationCount();
 
           if (list.children.length === 0) {
             list.textContent = "No notifications yet.";
@@ -1071,7 +1077,28 @@ async function openNotifications() {
       "Could not load notifications: " + error.message;
   }
 }
-    
+
+async function updateNotificationCount() {
+  const count = document.getElementById("notificationCount");
+
+  if (!count || !current || !current.id) return;
+
+  try {
+    const snapshot = await db.collection("notifications")
+      .where("teacherId", "==", current.id)
+      .where("read", "==", false)
+      .get();
+
+    const total = snapshot.size;
+
+    count.textContent = total;
+    count.style.display = total > 0 ? "flex" : "none";
+
+  } catch (error) {
+    console.error("Could not update notification count:", error);
+  }
+}
+  
 </script>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
