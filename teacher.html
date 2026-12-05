@@ -80,17 +80,33 @@ button {
   margin-top: 12px;
   cursor: pointer;
 }
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 45px;
+}
+
 .password-wrapper .eye-btn {
   position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 8px;
+  top: 5px;
+  transform: none;
+  width: 35px;
+  height: 35px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   color: #64748b;
   border: none;
-  padding: 5px;
-  margin: 0;
-  box-shadow: none;
 }
 .secondary {
   background: #e8eef7;
