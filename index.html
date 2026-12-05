@@ -105,15 +105,17 @@ async function processCode(raw) {
  
  $('verified').addEventListener('change',()=>{$('confirmBtn').disabled=!$('verified').checked||!currentStudent});
 
+ 
 async function confirmTransaction() {
   if (!currentStudent || !$('verified').checked) return;
 
   const id = String(currentStudent.id || currentStudent.studentId);
   const name = currentStudent.name || 'Unnamed student';
   const teacherId = currentStudent.teacherId;
+  const gateId = auth.currentUser?.uid;
 
-  if (!teacherId) {
-    showStatus('Student record has no teacher ID. Cannot send notification.', 'error');
+  if (!teacherId || !gateId) {
+    showStatus('Missing teacher or gate account information.', 'error');
     return;
   }
 
@@ -128,54 +130,106 @@ async function confirmTransaction() {
   const type = state[id] ? 'EXIT' : 'ENTRY';
 
   try {
-    showStatus('Saving transaction and notifying teacher...');
+    showStatus(
+      type === 'ENTRY'
+        ? 'Recording student entry...'
+        : 'Sending exit request to teacher...',
+      'success'
+    );
 
- console.log("Sending notification:", {
-  studentId: id,
-  teacherId: teacherId,
-  studentName: name,
-  type: type
-});
-   
-    await db.collection('notifications').add({
+    const notificationRef = await db.collection('notifications').add({
       studentId: id,
       teacherId: teacherId,
       studentName: name,
       type: type,
       read: false,
-      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      gateId: gateId,
+      status: type === 'ENTRY' ? 'approved' : 'pending'
     });
-   
-   console.log("Notification saved successfully!");
-
-    const transaction = {
-      studentId: id,
-      studentName: name,
-      type: type,
-      timestamp: new Date().toISOString(),
-      verified: true
-    };
-
-    tx.push(transaction);
-    localStorage.setItem(TX_KEY, JSON.stringify(tx));
 
     if (type === 'ENTRY') {
       state[id] = true;
-    } else {
-      delete state[id];
+
+      tx.push({
+        studentId: id,
+        studentName: name,
+        type: 'ENTRY',
+        timestamp: new Date().toISOString(),
+        verified: true
+      });
+
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      localStorage.setItem(TX_KEY, JSON.stringify(tx));
+
+      currentStudent = null;
+      $('studentCard').classList.add('hidden');
+      $('verified').checked = false;
+      $('confirmBtn').disabled = true;
+
+      showStatus('ENTRY recorded successfully!', 'success');
+      return;
     }
 
-    localStorage.setItem(STATE_KEY, JSON.stringify(state));
-
+    // EXIT: wait for teacher approval
     currentStudent = null;
     $('studentCard').classList.add('hidden');
     $('verified').checked = false;
     $('confirmBtn').disabled = true;
 
-    showStatus('Confirmed: ' + type + '. Teacher notification sent!', 'success');
+    showStatus('EXIT request sent. Waiting for teacher approval...', 'success');
+
+    let checking = false;
+
+    const approvalTimer = setInterval(async () => {
+      if (checking) return;
+      checking = true;
+
+      try {
+        const approvalDoc = await notificationRef.get();
+
+        if (!approvalDoc.exists) {
+          clearInterval(approvalTimer);
+          showStatus('Exit request was not found.', 'error');
+          checking = false;
+          return;
+        }
+
+        const approval = approvalDoc.data();
+
+        if (approval.status === 'approved') {
+          clearInterval(approvalTimer);
+
+          delete state[id];
+
+          tx.push({
+            studentId: id,
+            studentName: name,
+            type: 'EXIT',
+            timestamp: new Date().toISOString(),
+            verified: true
+          });
+
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+          localStorage.setItem(TX_KEY, JSON.stringify(tx));
+
+          showStatus('EXIT APPROVED! Student may proceed.', 'success');
+
+        } else if (approval.status === 'rejected') {
+          clearInterval(approvalTimer);
+
+          showStatus('EXIT REJECTED. Student may not proceed.', 'error');
+        }
+
+      } catch (error) {
+        console.error('Approval check failed:', error);
+      }
+
+      checking = false;
+    }, 3000);
 
   } catch (error) {
-    showStatus('Could not save notification: ' + error.message, 'error');
+    showStatus('Could not process transaction: ' + error.message, 'error');
   }
 }
  
