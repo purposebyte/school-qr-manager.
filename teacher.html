@@ -319,49 +319,105 @@ button {
 
 <body>
 
+
 <header>
-  <div style="display:flex; justify-content:space-between; align-items:center;">
-    <div>
-      <h2 style="color:white;margin:0">School QR Manager</h2>
-      <p>Teacher Portal</p>
+  <div style="
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  ">
+
+    <!-- QR LOGO AND TITLE -->
+    <div style="
+      display:flex;
+      align-items:center;
+      gap:14px;
+    ">
+      <div style="
+        width:82px;
+        height:82px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:white;
+        flex-shrink:0;
+      ">
+        <svg viewBox="0 0 64 64" width="76" height="76"
+          fill="none" stroke="white" stroke-width="5">
+          <path d="M6 24V6h18M40 6h18v18M6 40v18h18M58 40v18H40"/>
+          <rect x="13" y="13" width="8" height="8" fill="white"/>
+          <rect x="43" y="13" width="8" height="8" fill="white"/>
+          <rect x="13" y="43" width="8" height="8" fill="white"/>
+          <path d="M31 13h5v5h-5zM29 29h7v7h-7zM42 30h5v5h-5zM50 42h6v6h-6zM31 43h5v5h-5z"/>
+        </svg>
+      </div>
+
+      <h2 style="
+        color:white;
+        margin:0;
+        font-size:25px;
+        line-height:1.15;
+      ">
+        School QR<br>Manager
+      </h2>
     </div>
 
-    <button id="notificationBell"
-  onclick="openNotifications()"
-  style="
-    display:none;
-    position:relative;
-    width:46px;
-    height:46px;
-    border:none;
-    border-radius:50%;
-    background:white;
-    color:#701C32;
-    font-size:22px;
-    cursor:pointer;
-    align-items:center;
-    justify-content:center;
-  ">
-  🔔
-  <span id="notificationCount" style="
-    display:none;
-    position:absolute;
-    top:-4px;
-    right:-4px;
-    background:#ef4444;
-    color:white;
-    font-size:11px;
-    font-weight:bold;
-    min-width:19px;
-    height:19px;
-    border-radius:50%;
-    align-items:center;
-    justify-content:center;
-    padding:2px;
-  ">0</span>
-    </button>
+    <!-- HEADER BUTTONS -->
+    <div style="display:flex;align-items:center;gap:12px;">
+
+      <button id="notificationBell"
+        onclick="openNotifications()"
+        style="
+          display:none;
+          position:relative;
+          width:48px;
+          height:48px;
+          border:none;
+          background:transparent;
+          color:white;
+          font-size:29px;
+          align-items:center;
+          justify-content:center;
+        ">
+        ♧
+        <span id="notificationCount" style="
+          display:none;
+          position:absolute;
+          top:0;
+          right:0;
+          background:#ef4444;
+          color:white;
+          font-size:12px;
+          font-weight:bold;
+          min-width:19px;
+          height:19px;
+          border-radius:50%;
+          align-items:center;
+          justify-content:center;
+          padding:2px;
+        ">0</span>
+      </button>
+
+      <div style="
+        width:54px;
+        height:54px;
+        border-radius:50%;
+        background:white;
+        color:#701C32;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:35px;
+        flex-shrink:0;
+      ">
+        👤
+      </div>
+
+    </div>
   </div>
 </header>
+  
 
 <main>
 
