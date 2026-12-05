@@ -104,7 +104,72 @@ async function processCode(raw) {
 }
  
  $('verified').addEventListener('change',()=>{$('confirmBtn').disabled=!$('verified').checked||!currentStudent});
-function confirmTransaction(){if(!currentStudent||!$('verified').checked)return;const id=String(pick(currentStudent,['studentId','id','studentID'])||pick(currentStudent,['fullName','name','studentName']));let state={};let tx=[];try{state=JSON.parse(localStorage.getItem(STATE_KEY)||'{}')}catch(e){}try{tx=JSON.parse(localStorage.getItem(TX_KEY)||'[]')}catch(e){}const type=state[id]?'EXIT':'ENTRY';tx.push({studentId:id,studentName:pick(currentStudent,['fullName','name','studentName']),type,timestamp:new Date().toISOString(),verified:true,source:'staff-gate-demo'});localStorage.setItem(TX_KEY,JSON.stringify(tx));if(type==='ENTRY')state[id]=true;else delete state[id];localStorage.setItem(STATE_KEY,JSON.stringify(state));currentStudent=null;$('studentCard').classList.add('hidden');$('verified').checked=false;$('confirmBtn').disabled=true;showStatus('Confirmed: '+type+'. Saved on this device only. Tap Next student before continuing.','success')}
+
+async function confirmTransaction() {
+  if (!currentStudent || !$('verified').checked) return;
+
+  const id = String(currentStudent.id || currentStudent.studentId);
+  const name = currentStudent.name || 'Unnamed student';
+  const teacherId = currentStudent.teacherId;
+
+  if (!teacherId) {
+    showStatus('Student record has no teacher ID. Cannot send notification.', 'error');
+    return;
+  }
+
+  let state = {};
+  let tx = [];
+
+  try {
+    state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+    tx = JSON.parse(localStorage.getItem(TX_KEY) || '[]');
+  } catch (e) {}
+
+  const type = state[id] ? 'EXIT' : 'ENTRY';
+
+  try {
+    showStatus('Saving transaction and notifying teacher...');
+
+    await db.collection('notifications').add({
+      studentId: id,
+      teacherId: teacherId,
+      studentName: name,
+      type: type,
+      read: false,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    const transaction = {
+      studentId: id,
+      studentName: name,
+      type: type,
+      timestamp: new Date().toISOString(),
+      verified: true
+    };
+
+    tx.push(transaction);
+    localStorage.setItem(TX_KEY, JSON.stringify(tx));
+
+    if (type === 'ENTRY') {
+      state[id] = true;
+    } else {
+      delete state[id];
+    }
+
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+
+    currentStudent = null;
+    $('studentCard').classList.add('hidden');
+    $('verified').checked = false;
+    $('confirmBtn').disabled = true;
+
+    showStatus('Confirmed: ' + type + '. Teacher notification sent!', 'success');
+
+  } catch (error) {
+    showStatus('Could not save notification: ' + error.message, 'error');
+  }
+}
+ 
 async function loadCameras(){const sel=$('cameraSelect');try{if(!window.Html5Qrcode){sel.innerHTML='<option value="">QR library unavailable</option>';return}const cams=await Html5Qrcode.getCameras();sel.innerHTML='';if(!cams.length){sel.innerHTML='<option value="">No cameras found</option>';return}cams.forEach((c,i)=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.label||('Camera '+(i+1));sel.appendChild(o)});const front=cams.find(c=>/front|user|selfie|facetime|前置/i.test(c.label||''));if(front)sel.value=front.id;else if(cams.length>1)sel.selectedIndex=0;showStatus('Cameras detected. Choose the front-facing camera from the list, then tap Start camera.')}catch(e){sel.innerHTML='<option value="">Allow camera access, then reload</option>';showStatus('Could not list cameras yet. Tap Start camera and allow permission.','error')}}
 async function startCamera(){showStatus('Starting selected camera…');if(!window.isSecureContext){showStatus('Camera requires HTTPS. Open the GitHub Pages website.','error');return}if(!window.Html5Qrcode){showStatus('QR camera library did not load. Check internet, then reload.','error');return}try{if(!scanner)scanner=new Html5Qrcode('reader');let id=$('cameraSelect').value;if(!id){const cams=await Html5Qrcode.getCameras();if(!cams.length)throw new Error('No cameras found');const front=cams.find(c=>/front|user|selfie|facetime|前置/i.test(c.label||''));id=(front||cams[0]).id;$('cameraSelect').innerHTML='';cams.forEach((c,i)=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.label||('Camera '+(i+1));$('cameraSelect').appendChild(o)});$('cameraSelect').value=id}await scanner.start(id,{fps:10,qrbox:{width:230,height:230}},decoded=>{try{scanner.pause(true)}catch(e){}processCode(decoded)},()=>{});$('startBtn').disabled=true;$('stopBtn').disabled=false;showStatus('Camera is active. If this is the wrong camera, stop it and choose another camera above.')}catch(e){showStatus('Camera could not start: '+(e.message||e)+'. Check camera permission and HTTPS.','error')}}
 async function stopCamera(){try{if(scanner&&scanner.isScanning)await scanner.stop()}catch(e){}$('startBtn').disabled=false;$('stopBtn').disabled=true;showStatus('Camera stopped.')}
