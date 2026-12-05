@@ -130,6 +130,13 @@ async function confirmTransaction() {
   try {
     showStatus('Saving transaction and notifying teacher...');
 
+ console.log("Sending notification:", {
+  studentId: id,
+  teacherId: teacherId,
+  studentName: name,
+  type: type
+});
+   
     await db.collection('notifications').add({
       studentId: id,
       teacherId: teacherId,
@@ -138,6 +145,8 @@ async function confirmTransaction() {
       read: false,
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     });
+   
+   console.log("Notification saved successfully!");
 
     const transaction = {
       studentId: id,
