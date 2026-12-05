@@ -505,30 +505,47 @@ button {
 
 <div id="appArea" class="hidden">
 
-  <section class="teacher-profile">
-    <div class="teacher-photo-area">
-  <img id="teacherAvatar" class="teacher-avatar"
-    alt="Teacher profile photo">
+<section class="teacher-profile">
 
-  <input type="file" id="teacherPhotoInput"
-    accept="image/*" hidden
-    onchange="saveTeacherPhoto()">
+  <div class="teacher-photo-area">
+    <img id="teacherAvatar"
+      class="teacher-avatar"
+      alt="Teacher profile photo">
 
-  <button type="button"
-    onclick="document.getElementById('teacherPhotoInput').click()">
-    Change Photo
-  </button>
-    </div>
+    <input type="file"
+      id="teacherPhotoInput"
+      accept="image/*"
+      hidden
+      onchange="saveTeacherPhoto()">
 
-    <div class="teacher-info">
-      <h3 id="welcome"></h3>
-      <p id="teacherEmailView"></p>
-      <p id="sectionText"></p>
-      <span id="accountStatus" class="profile-status">
-        Pending Verification
-      </span>
-    </div>
-  </section>
+    <button type="button"
+      onclick="document.getElementById('teacherPhotoInput').click()">
+      Change Photo
+    </button>
+  </div>
+
+  <div class="teacher-info">
+
+    <h3 id="welcome"></h3>
+
+    <p style="
+      font-size:18px;
+      color:#64748b;
+      margin:4px 0 12px;
+    ">Teacher</p>
+
+    <p id="teacherEmailView"></p>
+
+    <p id="sectionText"></p>
+
+    <span id="accountStatus" class="profile-status">
+      Pending Verification
+    </span>
+
+  </div>
+
+</section>
+  
 
   <button class="secondary"
     onclick="logout()">Log Out</button>
