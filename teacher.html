@@ -696,6 +696,15 @@ button {
   </div>
 
   <!-- DASHBOARD ACTIONS -->
+  <div class="panel" style="text-align:center;">
+  <p style="color:#64748b;margin:0;">Total Students</p>
+  <h2 id="totalStudents" style="
+    font-size:36px;
+    margin:10px 0;
+    color:#701C32;
+  ">0</h2>
+  <p class="muted">Students registered under your section</p>
+  </div>
   <h3 style="color:#701C32;margin-top:22px;">
     Quick Actions
   </h3>
@@ -917,9 +926,31 @@ document.getElementById("studentPanel").classList.toggle("hidden", !approved);
 document.getElementById("registerStudentPanel").classList.add("hidden");
 document.getElementById("myStudentsPanel").classList.add("hidden");
 document.getElementById("qrResult").classList.add("hidden");
-  if (approved) renderStudents();
-}
+  if (approved) {
+  renderStudents();
+  updateDashboardStats();
+  }
 
+async function updateDashboardStats() {
+  const countDisplay = document.getElementById("totalStudents");
+
+  if (!countDisplay || !current) return;
+
+  countDisplay.textContent = "Loading...";
+
+  try {
+    const snapshot = await db.collection("students")
+      .where("teacherId", "==", current.id)
+      .get();
+
+    countDisplay.textContent = snapshot.size;
+
+  } catch (error) {
+    countDisplay.textContent = "—";
+    console.error("Could not count students:", error);
+  }
+}
+  
 function simulateApproval() {
   const section = document.getElementById("demoSection").value.trim();
 
