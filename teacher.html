@@ -48,23 +48,26 @@ body {
   color: #172334;
 }
 header {
-  background: #701C32;
+  background: linear-gradient(135deg, #701C32, #8F304B);
   color: white;
-  padding: 18px 20px;
-  box-shadow: 0 3px 10px rgba(112, 28, 50, 0.15);
+  padding: 24px 20px 35px;
+  border-radius: 0 0 25px 25px;
+  box-shadow: 0 4px 14px rgba(112, 28, 50, 0.18);
 }
 main {
+  width: 100%;
   max-width: 750px;
   margin: auto;
-  padding: 15px;
+  padding: 18px;
+  box-sizing: border-box;
 }
 .panel {
   background: #ffffff;
-  padding: 18px;
-  margin: 15px 0;
-  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+  border-radius: 18px;
   border: 1px solid #f0dce2;
-  box-shadow: 0 3px 10px rgba(112, 28, 50, 0.04);
+  box-shadow: 0 4px 14px rgba(112, 28, 50, 0.06);
 }
 h2 { color: #701C32; }
 label {
@@ -206,19 +209,19 @@ button {
 /* TEACHER PROFILE */
 .teacher-profile {
   background: #ffffff;
-  border-radius: 14px;
-  padding: 14px;
-  margin: 15px 0;
-  border: 1px solid #e5c6cf;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 18px 0;
+  border: 1px solid #f0dce2;
   display: flex;
   align-items: center;
-  gap: 12px;
-  box-shadow: 0 3px 10px rgba(112, 28, 50, 0.07);
+  gap: 16px;
+  box-shadow: 0 5px 16px rgba(112, 28, 50, 0.08);
 }
 
 .teacher-photo-area {
-  width: 100px;
-  min-width: 100px;
+  width: 115px;
+  min-width: 115px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -226,14 +229,15 @@ button {
 }
   
 .teacher-avatar {
-  width: 80px !important;
-  height: 80px !important;
-  min-width: 80px !important;
-  min-height: 80px !important;
+  width: 95px !important;
+  height: 95px !important;
+  min-width: 95px !important;
+  min-height: 95px !important;
   border-radius: 50%;
   object-fit: cover;
   display: block;
   margin: 0 auto 8px;
+  border: 3px solid #f3e5e9;
 }
 
 .teacher-profile .teacher-photo-area button {
@@ -291,6 +295,24 @@ button {
   button {
     width: 100%;
   }
+}
+
+/* STUDENT CARD DESIGN */
+.student {
+  background: #ffffff;
+  border: 1px solid #f0dce2;
+  border-radius: 18px;
+  padding: 16px;
+  margin: 14px 0;
+  box-shadow: 0 4px 12px rgba(112, 28, 50, 0.06);
+  gap: 14px;
+}
+
+.student-photo {
+  width: 85px;
+  height: 85px;
+  border-radius: 14px;
+  object-fit: cover;
 }
 </style>
 </head>
