@@ -1028,7 +1028,41 @@ async function openNotifications() {
         (item.type || "ACTIVITY") + " · " +
         (item.read ? "Read" : "Unread");
 
-      card.append(title, details);
+      const readButton = document.createElement("button");
+      readButton.textContent = item.read ? "Already Read" : "Mark as Read";
+      readButton.disabled = item.read;
+
+      readButton.onclick = async () => {
+        try {
+          await doc.ref.update({ read: true });
+          details.textContent =
+            (item.type || "ACTIVITY") + " · Read";
+          readButton.textContent = "Already Read";
+          readButton.disabled = true;
+        } catch (error) {
+          alert("Could not mark as read: " + error.message);
+        }
+      };
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Delete";
+
+      deleteButton.onclick = async () => {
+        if (!confirm("Delete this notification?")) return;
+
+        try {
+          await doc.ref.delete();
+          card.remove();
+
+          if (list.children.length === 0) {
+            list.textContent = "No notifications yet.";
+          }
+        } catch (error) {
+          alert("Could not delete notification: " + error.message);
+        }
+      };
+
+      card.append(title, details, readButton, deleteButton);
       list.appendChild(card);
     });
 
@@ -1037,7 +1071,7 @@ async function openNotifications() {
       "Could not load notifications: " + error.message;
   }
 }
-  
+    
 </script>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
