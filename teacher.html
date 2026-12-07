@@ -1556,12 +1556,6 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 
 console.log("School QR Manager Firebase connected!");
-const firebaseStatus = document.createElement("p");
-firebaseStatus.textContent = firebase.apps.length
-  ? "Firebase Connected!"
-  : "Firebase Not Connected";
-firebaseStatus.style.color = "green";
-document.body.appendChild(firebaseStatus);
 
 function togglePassword(inputId, button) {
   const input = document.getElementById(inputId);
