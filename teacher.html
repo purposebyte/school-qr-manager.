@@ -663,34 +663,44 @@ button {
   </div>
 
   <!-- STATISTICS -->
-  <div style="
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-    margin:14px 0 20px;
-  ">
-    <div style="
-      background:#fff;
-      border:1px solid #f0dce2;
-      border-radius:14px;
-      padding:14px;
-      text-align:center;
-    ">
-      <p class="muted" style="margin:0;">Total Students</p>
-      <h2 id="totalStudents" style="font-size:29px;margin:8px 0;color:#701C32;">0</h2>
-    </div>
+<div style="
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:14px 0 20px;
+">
 
-    <div style="
-      background:#fff;
-      border:1px solid #f0dce2;
-      border-radius:14px;
-      padding:14px;
-      text-align:center;
-    ">
-      <p class="muted" style="margin:0;">Attendance</p>
-      <h2 style="font-size:19px;margin:8px 0;color:#701C32;">Coming soon</h2>
-    </div>
+  <!-- TOTAL STUDENTS -->
+  <div style="
+    background:white;
+    border:1px solid #f0dce2;
+    border-radius:14px;
+    padding:14px;
+    text-align:center;
+  ">
+    <p class="muted" style="margin:0;">Total Students</p>
+    <h2 id="totalStudents"
+      style="font-size:29px;margin:8px 0;color:#701C32;">
+      0
+    </h2>
   </div>
+
+  <!-- CURRENT TIME -->
+  <div style="
+    background:white;
+    border:1px solid #f0dce2;
+    border-radius:14px;
+    padding:14px;
+    text-align:center;
+  ">
+    <p class="muted" style="margin:0;">Current Time</p>
+    <h2 id="currentTime"
+      style="font-size:22px;margin:8px 0;color:#701C32;">
+      --:--
+    </h2>
+  </div>
+
+</div>
 
   <!-- QUICK ACTIONS -->
   <h3 style="color:#701C32;font-size:17px;margin-bottom:10px;">
@@ -1548,7 +1558,25 @@ function togglePassword(inputId, button) {
 
   input.type = input.type === "password" ? "text" : "password";
 }
-    
+
+function updateCurrentTime() {
+  const timeDisplay = document.getElementById("currentTime");
+
+  if (!timeDisplay) return;
+
+  timeDisplay.textContent = new Date().toLocaleTimeString(
+    "en-PH",
+    {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    }
+  );
+}
+
+updateCurrentTime();
+setInterval(updateCurrentTime, 1000);
+
 </script>
 </body>
 </html>
