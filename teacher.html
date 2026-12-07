@@ -918,7 +918,7 @@ async function login() {
   }
 
   try {
-    const result = await auth.signInWithEmailAndAndPassword(email, password);
+    const result = await auth.signInWithEmailAndPassword(email, password);
 
     const teacherDoc = await db.collection("teachers")
       .doc(result.user.uid)
