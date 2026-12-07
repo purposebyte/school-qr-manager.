@@ -23,7 +23,55 @@
   <p class="muted" id="loginMessage"></p>
 </section>
  
-<section class="card hidden" id="scannerCard"><h2>1. Scan a student's QR code</h2><p class="muted">A guard or authorized staff member operates this device. Scan one student at a time, then compare the displayed photo with the student before confirming.</p><div id="reader"></div><label for="cameraSelect">Choose camera</label><select id="cameraSelect" class="field"><option value="">Detecting cameras…</option></select><div class="row"><button class="btn" id="startBtn" type="button" onclick="startCamera()">Start camera</button><button class="btn secondary" id="stopBtn" type="button" onclick="stopCamera()" disabled>Stop camera</button></div><p class="muted">If the camera is unavailable, choose the saved QR image below.</p><input class="field" type="file" id="qrFile" accept="image/*" onchange="readQrImage(event)"></section>
+<section class="card hidden" id="scannerCard">
+
+  <h2>Gate Scanner</h2>
+  <p class="muted">Scan the student's QR code using the gate camera.</p>
+
+  <div id="modeDisplay" style="
+    padding:16px;
+    border-radius:14px;
+    background:#f1f1f1;
+    text-align:center;
+    margin:15px 0;
+  ">
+    <div style="font-size:12px;color:#666;">CURRENT SCAN MODE</div>
+    <h2 id="modeText" style="margin:8px 0;">WAITING FOR TEACHER</h2>
+    <div id="modeIndicator" style="
+      width:14px;
+      height:14px;
+      border-radius:50%;
+      background:#999;
+      margin:auto;
+    "></div>
+  </div>
+
+  <div id="reader" style="
+    width:100%;
+    max-width:none;
+    margin:12px auto;
+    overflow:hidden;
+    border-radius:16px;
+  "></div>
+
+  <label for="cameraSelect">Camera</label>
+  <select id="cameraSelect" class="field">
+    <option value="">Detecting cameras...</option>
+  </select>
+
+  <div class="row">
+    <button class="btn" id="startBtn"
+      type="button" onclick="startCamera()">
+      Start Camera
+    </button>
+
+    <button class="btn secondary" id="stopBtn"
+      type="button" onclick="stopCamera()" disabled>
+      Stop Camera
+    </button>
+  </div>
+
+</section>
 <section class="card hidden" id="studentCard"><h2>2. Verify student identity</h2><div class="profile"><img class="photo" id="photo" alt="Student photo"><div class="details"><strong id="studentName"></strong><br><span id="studentId"></span><br><span id="studentClass"></span></div></div><div style="margin-top:14px"><span class="type" id="transactionType"></span></div><p class="muted">Check that the person at the gate matches the student photo and details.</p><label style="display:flex;gap:9px;align-items:flex-start;font-weight:normal;margin:12px 0"><input type="checkbox" id="verified" style="margin-top:3px"> I checked the student's identity against the photo.</label><div class="row"><button class="btn green" id="confirmBtn" type="button" onclick="confirmTransaction()" disabled>Confirm transaction</button><button class="btn secondary" id="cancelBtn" type="button" onclick="clearScreen()">Cancel</button></div></section>
 <section class="card"><h2>Gate status</h2><div class="notice" id="status">Ready. No student information is currently displayed.</div><p class="muted">For privacy, this screen does not show a transaction history. Confirmed records are stored only in this browser demo and are not automatically sent to teachers' phones.</p><button class="btn secondary" id="nextBtn" type="button" onclick="clearScreen()">Clear screen / Next student</button></section>
 <section class="card"><h2>Demo limitations</h2><p class="muted">This prototype uses browser storage on this device. It does not yet sync with teacher accounts or send notifications. Real school use needs an approved secure database, staff login, access controls, backups, and a school-approved network setup. Use fictional student records and photos while testing.</p></section>
