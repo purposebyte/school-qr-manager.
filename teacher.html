@@ -323,6 +323,41 @@ button {
   border-radius: 14px;
   object-fit: cover;
 }
+
+/* LIVE EXIT REQUEST ALERT */
+.exit-request-alert {
+  display: none;
+  background: #fff7f8;
+  border: 1px solid #e7b8c5;
+  border-left: 5px solid #701C32;
+  border-radius: 14px;
+  padding: 14px;
+  margin: 0 0 14px;
+  box-shadow: 0 4px 12px rgba(112, 28, 50, 0.08);
+}
+.exit-request-alert strong {
+  display: block;
+  color: #701C32;
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+.exit-request-alert p {
+  margin: 5px 0 10px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.exit-request-alert .exit-actions {
+  display: flex;
+  gap: 8px;
+}
+.exit-request-alert .exit-actions button {
+  flex: 1;
+  margin-top: 4px;
+}
+.exit-request-alert .accept-exit { background: #15803d; }
+.exit-request-alert .reject-exit { background: #b91c1c; }
+
 </style>
 </head>
 
@@ -524,6 +559,16 @@ button {
 <!-- TEACHER DASHBOARD -->
 
 <div id="appArea" class="hidden">
+
+  <div id="exitRequestAlert" class="exit-request-alert" role="status" aria-live="polite">
+    <strong>New EXIT Request</strong>
+    <p id="exitRequestMessage">A student is requesting permission to leave.</p>
+    <div class="exit-actions">
+      <button type="button" class="accept-exit" id="acceptExitRequest">Accept</button>
+      <button type="button" class="reject-exit" id="rejectExitRequest">Reject</button>
+    </div>
+  </div>
+
 
 <section class="teacher-profile">
 
@@ -797,6 +842,8 @@ let data = JSON.parse(
 
 let current = null;
 let lastQR = null;
+let notificationUnsubscribe = null;
+let activeExitRequestId = null;
 
 function save() {
   localStorage.setItem(KEY, JSON.stringify(data));
@@ -871,7 +918,7 @@ async function login() {
   }
 
   try {
-    const result = await auth.signInWithEmailAndPassword(email, password);
+    const result = await auth.signInWithEmailAndAndPassword(email, password);
 
     const teacherDoc = await db.collection("teachers")
       .doc(result.user.uid)
@@ -932,6 +979,7 @@ document.getElementById("qrResult").classList.add("hidden");
   renderStudents();
   updateDashboardStats();
   }
+  startTeacherNotificationListener();
 }
 
 async function updateDashboardStats() {
@@ -1313,6 +1361,7 @@ function downloadQR() {
 }
 
 function logout() {
+  stopTeacherNotificationListener();
   current = null;
 
   document.getElementById("notificationBell").style.display = "none";
@@ -1323,6 +1372,100 @@ function logout() {
   showLogin();
 }
 
+
+function stopTeacherNotificationListener() {
+  if (notificationUnsubscribe) {
+    notificationUnsubscribe();
+    notificationUnsubscribe = null;
+  }
+  activeExitRequestId = null;
+  const alertBox = document.getElementById("exitRequestAlert");
+  if (alertBox) alertBox.style.display = "none";
+}
+
+function showExitRequestAlert(doc) {
+  const alertBox = document.getElementById("exitRequestAlert");
+  const message = document.getElementById("exitRequestMessage");
+  const acceptButton = document.getElementById("acceptExitRequest");
+  const rejectButton = document.getElementById("rejectExitRequest");
+  if (!alertBox || !message || !acceptButton || !rejectButton) return;
+
+  const item = doc.data();
+  activeExitRequestId = doc.id;
+  message.textContent =
+    (item.studentName || "A student") +
+    " is requesting permission to leave. Please review this EXIT request.";
+  alertBox.style.display = "block";
+
+  acceptButton.onclick = () => respondToExitRequest(doc.id, "approved");
+  rejectButton.onclick = () => respondToExitRequest(doc.id, "rejected");
+}
+
+async function respondToExitRequest(notificationId, decision) {
+  if (!notificationId || !current || !current.id) return;
+
+  const acceptButton = document.getElementById("acceptExitRequest");
+  const rejectButton = document.getElementById("rejectExitRequest");
+  if (acceptButton) acceptButton.disabled = true;
+  if (rejectButton) rejectButton.disabled = true;
+
+  try {
+    await db.collection("notifications").doc(notificationId).update({
+      status: decision,
+      read: true,
+      respondedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    const alertBox = document.getElementById("exitRequestAlert");
+    if (alertBox) alertBox.style.display = "none";
+    activeExitRequestId = null;
+    await updateNotificationCount();
+    alert(decision === "approved"
+      ? "EXIT request accepted."
+      : "EXIT request rejected.");
+  } catch (error) {
+    alert("Could not update EXIT request: " + error.message);
+    if (acceptButton) acceptButton.disabled = false;
+    if (rejectButton) rejectButton.disabled = false;
+  }
+}
+
+function startTeacherNotificationListener() {
+  stopTeacherNotificationListener();
+  if (!current || !current.id) return;
+
+  notificationUnsubscribe = db.collection("notifications")
+    .where("teacherId", "==", current.id)
+    .onSnapshot(snapshot => {
+      updateNotificationCount();
+
+      const pendingExit = snapshot.docs
+        .filter(doc => {
+          const item = doc.data();
+          return item.type === "EXIT" && item.status === "pending";
+        })
+        .sort((a, b) => {
+          const aTime = a.data().timestamp && a.data().timestamp.toMillis
+            ? a.data().timestamp.toMillis() : 0;
+          const bTime = b.data().timestamp && b.data().timestamp.toMillis
+            ? b.data().timestamp.toMillis() : 0;
+          return bTime - aTime;
+        });
+
+      if (pendingExit.length) {
+        const nextRequest = pendingExit[0];
+        if (activeExitRequestId !== nextRequest.id) {
+          showExitRequestAlert(nextRequest);
+        }
+      } else {
+        activeExitRequestId = null;
+        const alertBox = document.getElementById("exitRequestAlert");
+        if (alertBox) alertBox.style.display = "none";
+      }
+    }, error => {
+      console.error("Live teacher notifications failed:", error);
+    });
+}
 
 async function openNotifications() {
   const panel = document.getElementById("notificationPanel");
@@ -1375,19 +1518,12 @@ async function openNotifications() {
         approveButton.style.color = "white";
 
         approveButton.onclick = async () => {
-          try {
-            await doc.ref.update({ status: "approved" });
-            item.status = "approved";
-            details.textContent = "EXIT · approved · " +
-              (item.read ? "Read" : "Unread");
-
-            approveButton.disabled = true;
-            rejectButton.disabled = true;
-
-            alert("Exit request approved!");
-          } catch (error) {
-            alert("Could not approve: " + error.message);
-          }
+          await respondToExitRequest(doc.id, "approved");
+          item.status = "approved";
+          item.read = true;
+          details.textContent = "EXIT · approved · Read";
+          approveButton.disabled = true;
+          rejectButton.disabled = true;
         };
 
         const rejectButton = document.createElement("button");
@@ -1396,19 +1532,12 @@ async function openNotifications() {
         rejectButton.style.color = "white";
 
         rejectButton.onclick = async () => {
-          try {
-            await doc.ref.update({ status: "rejected" });
-            item.status = "rejected";
-            details.textContent = "EXIT · rejected · " +
-              (item.read ? "Read" : "Unread");
-
-            approveButton.disabled = true;
-            rejectButton.disabled = true;
-
-            alert("Exit request rejected!");
-          } catch (error) {
-            alert("Could not reject: " + error.message);
-          }
+          await respondToExitRequest(doc.id, "rejected");
+          item.status = "rejected";
+          item.read = true;
+          details.textContent = "EXIT · rejected · Read";
+          approveButton.disabled = true;
+          rejectButton.disabled = true;
         };
 
         card.append(approveButton, rejectButton);
