@@ -8,10 +8,10 @@
 <title>School QR Manager — Staff Gate Demo</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;color:#182230}.wrap{max-width:680px;margin:auto;padding:18px}.top{background:#173b67;color:white;padding:18px;border-radius:14px}.top h1{font-size:22px;margin:0 0 6px}.top p{margin:0;font-size:13px;opacity:.9}.card{background:white;border:1px solid #e0e5ed;border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 2px 8px #172b4d0d}.card h2{font-size:17px;margin:0 0 12px}.muted{color:#687586;font-size:13px;line-height:1.45}.btn{border:0;border-radius:9px;padding:12px 15px;font-weight:bold;cursor:pointer;background:#173b67;color:white}.btn.secondary{background:#e8eef6;color:#173b67}.btn.green{background:#16834a}.btn:disabled{opacity:.45}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.field{width:100%;padding:11px;border:1px solid #cbd3df;border-radius:8px;font-size:15px;margin-top:6px}.profile{display:flex;gap:14px;align-items:center}.photo{width:88px;height:88px;border-radius:12px;object-fit:cover;background:#e8edf4}.details{line-height:1.6;font-size:14px}.type{display:inline-block;padding:6px 10px;border-radius:20px;background:#e8f2ff;color:#164b82;font-weight:bold;font-size:13px}.notice{padding:12px;border-radius:9px;background:#f0f5fb;font-size:14px;line-height:1.45}.success{background:#e8f7ee;color:#12683a}.error{background:#fff0ef;color:#9a2922}.hidden{display:none!important}#reader{width:100%;max-width:420px;margin:10px auto}label{font-size:13px;font-weight:bold}footer{font-size:12px;color:#687586;text-align:center;margin:18px 0}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;color:#182230}.wrap{max-width:680px;margin:auto;padding:18px}.top{background:#701C32;color:white;padding:18px;border-radius:14px}.top h1{font-size:22px;margin:0 0 6px}.top p{margin:0;font-size:13px;opacity:.9}.card{background:white;border:1px solid #e0e5ed;border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 2px 8px #172b4d0d}.card h2{font-size:17px;margin:0 0 12px}.muted{color:#687586;font-size:13px;line-height:1.45}.btn{border:0;border-radius:9px;padding:12px 15px;font-weight:bold;cursor:pointer;background:#701C32;color:white}.btn.secondary{background:#f3e8ec;color:#701C32}.btn.green{background:#16834a}.btn:disabled{opacity:.45}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.field{width:100%;padding:11px;border:1px solid #cbd3df;border-radius:8px;font-size:15px;margin-top:6px}.profile{display:flex;gap:14px;align-items:center}.photo{width:88px;height:88px;border-radius:12px;object-fit:cover;background:#e8edf4}.details{line-height:1.6;font-size:14px}.type{display:inline-block;padding:6px 10px;border-radius:20px;background:#e8f2ff;color:#164b82;font-weight:bold;font-size:13px}.notice{padding:12px;border-radius:9px;background:#f0f5fb;font-size:14px;line-height:1.45}.success{background:#e8f7ee;color:#12683a}.error{background:#fff0ef;color:#9a2922}.hidden{display:none!important}#reader{width:100%;max-width:420px;margin:10px auto}label{font-size:13px;font-weight:bold}footer{font-size:12px;color:#687586;text-align:center;margin:18px 0}
 </style></head>
 <body><div class="wrap">
-<header class="top"><h1>School QR Manager</h1><p>Staff-operated gate scanner · Demonstration only</p></header>
+<header class="top"><h1>School QR Manager</h1><p>Staff-operated gate scanner</p></header>
  
 <section class="card" id="loginCard">
   <h2>Gate Staff Login</h2>
@@ -71,10 +71,18 @@
     </button>
   </div>
 
+  <section class="card" id="exitRequestsCard" style="margin-top:18px;">
+    <h2>EXIT Request Status</h2>
+    <p class="muted">Latest teacher decisions appear first. The camera can continue scanning while requests are pending.</p>
+    <div id="exitRequestList" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="notice">No EXIT requests yet.</div>
+    </div>
+  </section>
+
 </section>
 <section class="card hidden" id="studentCard"><h2>2. Verify student identity</h2><div class="profile"><img class="photo" id="photo" alt="Student photo"><div class="details"><strong id="studentName"></strong><br><span id="studentId"></span><br><span id="studentClass"></span></div></div><div style="margin-top:14px"><span class="type" id="transactionType"></span></div><p class="muted">Check that the person at the gate matches the student photo and details.</p><label style="display:flex;gap:9px;align-items:flex-start;font-weight:normal;margin:12px 0"><input type="checkbox" id="verified" style="margin-top:3px"> I checked the student's identity against the photo.</label><div class="row"><button class="btn green" id="confirmBtn" type="button" onclick="confirmTransaction()" disabled>Confirm transaction</button><button class="btn secondary" id="cancelBtn" type="button" onclick="clearScreen()">Cancel</button></div></section>
-<section class="card"><h2>Gate status</h2><div class="notice" id="status">Ready. No student information is currently displayed.</div><p class="muted">For privacy, this screen does not show a transaction history. Confirmed records are stored only in this browser demo and are not automatically sent to teachers' phones.</p><button class="btn secondary" id="nextBtn" type="button" onclick="clearScreen()">Clear screen / Next student</button></section>
-<section class="card"><h2>Demo limitations</h2><p class="muted">This prototype uses browser storage on this device. It does not yet sync with teacher accounts or send notifications. Real school use needs an approved secure database, staff login, access controls, backups, and a school-approved network setup. Use fictional student records and photos while testing.</p></section>
+<section class="card"><h2>Gate status</h2><div class="notice" id="status">Ready. No student information is currently displayed.</div><p class="muted">This area shows the current scanner message. EXIT approval updates appear in the separate EXIT Request Status section above.</p><button class="btn secondary" id="nextBtn" type="button" onclick="clearScreen()">Clear screen / Next student</button></section>
+<section class="card"><h2>Demo limitations</h2><p class="muted">The scanner sends EXIT requests to the teacher through Firestore and checks for the teacher’s decision. This requires an internet connection. These are in-app scanner updates, not Android push notifications. Use fictional student records and photos while testing.</p></section>
 <footer>School QR Manager · Staff gate demo</footer></div>
 <script>
 
@@ -93,15 +101,66 @@ const db = firebase.firestore();
 
 const STUDENTS_KEY='sqm_students_demo_v1', TX_KEY='sqm_gate_transactions_demo_v1', STATE_KEY='sqm_gate_state_demo_v1';
  
-let scanner=null, currentStudent=null;
+let scanner=null, currentStudent=null, processingCode=false;
+const approvalWatchers = new Map();
 const $=id=>document.getElementById(id);
 function getStudents(){try{return JSON.parse(localStorage.getItem(STUDENTS_KEY)||'[]')}catch(e){return []}}
 function pick(o,ks){for(const k of ks){if(o&&o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k]}return ''}
 function tokenOf(s){return String(pick(s,['qrToken','token','qrCode','qr','code','uniqueToken','studentToken']))}
 function showStatus(m,k=''){ $('status').className='notice '+k; $('status').textContent=m }
-function clearScreen(){currentStudent=null;$('studentCard').classList.add('hidden');$('verified').checked=false;$('confirmBtn').disabled=true;$('photo').removeAttribute('src');showStatus('Ready. No student information is currently displayed.')}
+function clearScreen(){currentStudent=null;processingCode=false;$('studentCard').classList.add('hidden');$('verified').checked=false;$('confirmBtn').disabled=true;$('photo').removeAttribute('src');showStatus('Ready. No student information is currently displayed.');if(scanner&&scanner.isScanning){try{scanner.resume()}catch(e){}}}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[ch]));
+}
+
+function addExitRequestCard(notificationId, student) {
+  const list = $('exitRequestList');
+  const empty = list.querySelector('.notice');
+  if (empty && list.children.length === 1 && empty.textContent.includes('No EXIT requests')) {
+    list.innerHTML = '';
+  }
+  const card = document.createElement('div');
+  card.id = 'exit-request-' + notificationId;
+  card.style.cssText = 'padding:14px;border-radius:12px;border:1px solid transparent;';
+  card.innerHTML = `
+    <div class="request-status" style="font-size:20px;font-weight:800;margin-bottom:5px;">PENDING</div>
+    <div style="font-weight:700;">${escapeHtml(student.grade || '')}${student.grade && student.section ? ' · ' : ''}${escapeHtml(student.section || '')}</div>
+    <div style="font-size:14px;margin-top:3px;">${escapeHtml(student.name || 'Unnamed student')}</div>
+    <div class="request-note" style="font-size:12px;margin-top:6px;">Waiting for teacher approval</div>
+  `;
+  list.prepend(card);
+  setRequestCardStatus(notificationId, 'pending');
+}
+
+function setRequestCardStatus(notificationId, status) {
+  const card = $('exit-request-' + notificationId);
+  if (!card) return;
+  const styles = {
+    pending: {bg:'#FFF0D6', border:'#F2C879', color:'#925500', title:'PENDING', note:'Waiting for teacher approval'},
+    approved: {bg:'#E1F4E5', border:'#9BD5A8', color:'#16733A', title:'APPROVED', note:'Teacher approved this EXIT request'},
+    rejected: {bg:'#FCE4E4', border:'#E8A3A3', color:'#B42318', title:'REJECTED', note:'Teacher rejected this EXIT request'}
+  };
+  const s = styles[status] || styles.pending;
+  card.style.background = s.bg;
+  card.style.borderColor = s.border;
+  card.style.color = s.color;
+  card.querySelector('.request-status').textContent = s.title;
+  card.querySelector('.request-note').textContent = s.note;
+}
+
+async function resumeScannerAfterDecision() {
+  processingCode = false;
+  if (scanner && scanner.isScanning) {
+    try { await scanner.resume(); } catch (e) {}
+  }
+}
 
 async function processCode(raw) {
+  if (processingCode || currentStudent) return;
+  processingCode = true;
   let value = String(raw || '').trim();
 
   try {
@@ -116,6 +175,7 @@ async function processCode(raw) {
 
     if (!doc.exists) {
       showStatus('Student not found in Firestore. Check the QR code.', 'error');
+      await resumeScannerAfterDecision();
       return;
     }
 
@@ -145,9 +205,11 @@ async function processCode(raw) {
 
     $('studentCard').classList.remove('hidden');
     showStatus('Student found. Check the photo and details, then confirm.');
+    processingCode = false;
 
   } catch (error) {
     showStatus('Could not load student: ' + error.message, 'error');
+    await resumeScannerAfterDecision();
   }
 }
  
@@ -157,9 +219,10 @@ async function processCode(raw) {
 async function confirmTransaction() {
   if (!currentStudent || !$('verified').checked) return;
 
-  const id = String(currentStudent.id || currentStudent.studentId);
-  const name = currentStudent.name || 'Unnamed student';
-  const teacherId = currentStudent.teacherId;
+  const student = {...currentStudent};
+  const id = String(student.id || student.studentId);
+  const name = student.name || 'Unnamed student';
+  const teacherId = student.teacherId;
   const gateId = auth.currentUser?.uid;
 
   if (!teacherId || !gateId) {
@@ -169,21 +232,16 @@ async function confirmTransaction() {
 
   let state = {};
   let tx = [];
-
   try {
     state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
     tx = JSON.parse(localStorage.getItem(TX_KEY) || '[]');
   } catch (e) {}
 
   const type = state[id] ? 'EXIT' : 'ENTRY';
+  $('confirmBtn').disabled = true;
 
   try {
-    showStatus(
-      type === 'ENTRY'
-        ? 'Recording student entry...'
-        : 'Sending exit request to teacher...',
-      'success'
-    );
+    showStatus(type === 'ENTRY' ? 'Recording student entry...' : 'Sending exit request to teacher...', 'success');
 
     const notificationRef = await db.collection('notifications').add({
       studentId: id,
@@ -196,93 +254,69 @@ async function confirmTransaction() {
       status: type === 'ENTRY' ? 'approved' : 'pending'
     });
 
-    if (type === 'ENTRY') {
-      state[id] = true;
-
-      tx.push({
-        studentId: id,
-        studentName: name,
-        type: 'ENTRY',
-        timestamp: new Date().toISOString(),
-        verified: true
-      });
-
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
-      localStorage.setItem(TX_KEY, JSON.stringify(tx));
-
-      currentStudent = null;
-      $('studentCard').classList.add('hidden');
-      $('verified').checked = false;
-      $('confirmBtn').disabled = true;
-
-      showStatus('ENTRY recorded successfully!', 'success');
-      return;
-    }
-
-    // EXIT: wait for teacher approval
     currentStudent = null;
     $('studentCard').classList.add('hidden');
     $('verified').checked = false;
     $('confirmBtn').disabled = true;
 
-    showStatus('EXIT request sent. Waiting for teacher approval...', 'success');
+    if (type === 'ENTRY') {
+      state[id] = true;
+      tx.push({studentId:id, studentName:name, type:'ENTRY', timestamp:new Date().toISOString(), verified:true});
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      localStorage.setItem(TX_KEY, JSON.stringify(tx));
+      showStatus('ENTRY recorded successfully!', 'success');
+      await resumeScannerAfterDecision();
+      return;
+    }
+
+    // Keep this request visible while the camera continues scanning other students.
+    addExitRequestCard(notificationRef.id, student);
+    showStatus('EXIT request sent. You can scan the next student.', 'success');
+    await resumeScannerAfterDecision();
 
     let checking = false;
-
     const approvalTimer = setInterval(async () => {
       if (checking) return;
       checking = true;
-
       try {
         const approvalDoc = await notificationRef.get();
-
         if (!approvalDoc.exists) {
+          setRequestCardStatus(notificationRef.id, 'rejected');
           clearInterval(approvalTimer);
-          showStatus('Exit request was not found.', 'error');
-          checking = false;
-          return;
+          approvalWatchers.delete(notificationRef.id);
+        } else {
+          const approval = approvalDoc.data();
+          if (approval.status === 'approved' || approval.status === 'rejected') {
+            clearInterval(approvalTimer);
+            approvalWatchers.delete(notificationRef.id);
+            setRequestCardStatus(notificationRef.id, approval.status);
+
+            if (approval.status === 'approved') {
+              delete state[id];
+              tx.push({studentId:id, studentName:name, type:'EXIT', timestamp:new Date().toISOString(), verified:true});
+              localStorage.setItem(STATE_KEY, JSON.stringify(state));
+              localStorage.setItem(TX_KEY, JSON.stringify(tx));
+              showStatus('EXIT approved for ' + name + '.', 'success');
+            } else {
+              showStatus('EXIT rejected for ' + name + '.', 'error');
+            }
+          }
         }
-
-        const approval = approvalDoc.data();
-
-        if (approval.status === 'approved') {
-          clearInterval(approvalTimer);
-
-          delete state[id];
-
-          tx.push({
-            studentId: id,
-            studentName: name,
-            type: 'EXIT',
-            timestamp: new Date().toISOString(),
-            verified: true
-          });
-
-          localStorage.setItem(STATE_KEY, JSON.stringify(state));
-          localStorage.setItem(TX_KEY, JSON.stringify(tx));
-
-          showStatus('EXIT APPROVED! Student may proceed.', 'success');
-
-        } else if (approval.status === 'rejected') {
-          clearInterval(approvalTimer);
-
-          showStatus('EXIT REJECTED. Student may not proceed.', 'error');
-        }
-
       } catch (error) {
         console.error('Approval check failed:', error);
       }
-
       checking = false;
     }, 3000);
+    approvalWatchers.set(notificationRef.id, approvalTimer);
 
   } catch (error) {
     showStatus('Could not process transaction: ' + error.message, 'error');
+    await resumeScannerAfterDecision();
   }
 }
- 
+
 async function loadCameras(){const sel=$('cameraSelect');try{if(!window.Html5Qrcode){sel.innerHTML='<option value="">QR library unavailable</option>';return}const cams=await Html5Qrcode.getCameras();sel.innerHTML='';if(!cams.length){sel.innerHTML='<option value="">No cameras found</option>';return}cams.forEach((c,i)=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.label||('Camera '+(i+1));sel.appendChild(o)});const front=cams.find(c=>/front|user|selfie|facetime|前置/i.test(c.label||''));if(front)sel.value=front.id;else if(cams.length>1)sel.selectedIndex=0;showStatus('Cameras detected. Choose the front-facing camera from the list, then tap Start camera.')}catch(e){sel.innerHTML='<option value="">Allow camera access, then reload</option>';showStatus('Could not list cameras yet. Tap Start camera and allow permission.','error')}}
-async function startCamera(){showStatus('Starting selected camera…');if(!window.isSecureContext){showStatus('Camera requires HTTPS. Open the GitHub Pages website.','error');return}if(!window.Html5Qrcode){showStatus('QR camera library did not load. Check internet, then reload.','error');return}try{if(!scanner)scanner=new Html5Qrcode('reader');let id=$('cameraSelect').value;if(!id){const cams=await Html5Qrcode.getCameras();if(!cams.length)throw new Error('No cameras found');const front=cams.find(c=>/front|user|selfie|facetime|前置/i.test(c.label||''));id=(front||cams[0]).id;$('cameraSelect').innerHTML='';cams.forEach((c,i)=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.label||('Camera '+(i+1));$('cameraSelect').appendChild(o)});$('cameraSelect').value=id}await scanner.start(id,{fps:10,qrbox:{width:230,height:230}},decoded=>{try{scanner.pause(true)}catch(e){}processCode(decoded)},()=>{});$('startBtn').disabled=true;$('stopBtn').disabled=false;showStatus('Camera is active. If this is the wrong camera, stop it and choose another camera above.')}catch(e){showStatus('Camera could not start: '+(e.message||e)+'. Check camera permission and HTTPS.','error')}}
+async function startCamera(){showStatus('Starting selected camera…');if(!window.isSecureContext){showStatus('Camera requires HTTPS. Open the GitHub Pages website.','error');return}if(!window.Html5Qrcode){showStatus('QR camera library did not load. Check internet, then reload.','error');return}try{if(!scanner)scanner=new Html5Qrcode('reader');let id=$('cameraSelect').value;if(!id){const cams=await Html5Qrcode.getCameras();if(!cams.length)throw new Error('No cameras found');const front=cams.find(c=>/front|user|selfie|facetime|前置/i.test(c.label||''));id=(front||cams[0]).id;$('cameraSelect').innerHTML='';cams.forEach((c,i)=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.label||('Camera '+(i+1));$('cameraSelect').appendChild(o)});$('cameraSelect').value=id}await scanner.start(id,{fps:10,qrbox:{width:230,height:230}},decoded=>{processCode(decoded)},()=>{});$('startBtn').disabled=true;$('stopBtn').disabled=false;showStatus('Camera is active. If this is the wrong camera, stop it and choose another camera above.')}catch(e){showStatus('Camera could not start: '+(e.message||e)+'. Check camera permission and HTTPS.','error')}}
 async function stopCamera(){try{if(scanner&&scanner.isScanning)await scanner.stop()}catch(e){}$('startBtn').disabled=false;$('stopBtn').disabled=true;showStatus('Camera stopped.')}
 async function readQrImage(event){const f=event.target.files&&event.target.files[0];if(!f)return;showStatus('QR image selected. Trying to read it…');if(!window.Html5Qrcode){showStatus('QR reader library did not load. Check internet and reload.','error');event.target.value='';return}try{const temp=new Html5Qrcode('reader');const decoded=await temp.scanFile(f,true);processCode(decoded);temp.clear()}catch(e){showStatus('Could not read this image. Use a clear QR image, and make sure its student record is saved in this same browser.','error')}event.target.value=''}
 
