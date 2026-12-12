@@ -1403,29 +1403,24 @@ function showExitRequestAlert(doc) {
 async function respondToExitRequest(notificationId, decision) {
   if (!notificationId || !current || !current.id) return;
 
-  const acceptButton = document.getElementById("acceptExitRequest");
-  const rejectButton = document.getElementById("rejectExitRequest");
-  if (acceptButton) acceptButton.disabled = true;
-  if (rejectButton) rejectButton.disabled = true;
-
   try {
     await db.collection("notifications").doc(notificationId).update({
       status: decision,
-      read: true,
-      respondedAt: firebase.firestore.FieldValue.serverTimestamp()
+      read: true
     });
 
     const alertBox = document.getElementById("exitRequestAlert");
     if (alertBox) alertBox.style.display = "none";
+
     activeExitRequestId = null;
     await updateNotificationCount();
+
     alert(decision === "approved"
       ? "EXIT request accepted."
       : "EXIT request rejected.");
+
   } catch (error) {
     alert("Could not update EXIT request: " + error.message);
-    if (acceptButton) acceptButton.disabled = false;
-    if (rejectButton) rejectButton.disabled = false;
   }
 }
 
