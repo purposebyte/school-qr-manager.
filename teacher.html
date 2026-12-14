@@ -562,11 +562,7 @@ button {
 
   <div id="exitRequestAlert" class="exit-request-alert" role="status" aria-live="polite">
     <strong>New EXIT Request</strong>
-    <p id="exitRequestMessage">A student is requesting permission to leave.</p>
-    <div class="exit-actions">
-      <button type="button" class="accept-exit" id="acceptExitRequest">Accept</button>
-      <button type="button" class="reject-exit" id="rejectExitRequest">Reject</button>
-    </div>
+    <p id="exitRequestMessage">Student exit permission</p>
   </div>
 
 
@@ -927,9 +923,9 @@ async function login() {
       await auth.signOut();
       message.textContent = "Teacher profile not found.";
       return;
-    }
+  }
 
-    current = {
+  current = {
       id: result.user.uid,
       ...teacherDoc.data()
     };
@@ -1385,42 +1381,38 @@ function stopTeacherNotificationListener() {
 function showExitRequestAlert(doc) {
   const alertBox = document.getElementById("exitRequestAlert");
   const message = document.getElementById("exitRequestMessage");
-  const acceptButton = document.getElementById("acceptExitRequest");
-  const rejectButton = document.getElementById("rejectExitRequest");
-  if (!alertBox || !message || !acceptButton || !rejectButton) return;
+  if (!alertBox || !message) return;
 
   const item = doc.data();
   activeExitRequestId = doc.id;
   message.textContent =
-    (item.studentName || "A student") +
-    " is requesting permission to leave. Please review this EXIT request.";
+    (item.studentName || "Student") + " — Student exit permission";
   alertBox.style.display = "block";
-
-  acceptButton.onclick = () => respondToExitRequest(doc.id, "approved");
-  rejectButton.onclick = () => respondToExitRequest(doc.id, "rejected");
 }
 
 async function respondToExitRequest(notificationId, decision) {
-  if (!notificationId || !current || !current.id) return;
+  if (!notificationId || !current || !current.id) return false;
 
   try {
+    // Keep the Firestore record so the gate scanner can read the decision.
+    // The request is removed from the teacher's visible list after the update.
     await db.collection("notifications").doc(notificationId).update({
       status: decision,
       read: true
     });
 
     const alertBox = document.getElementById("exitRequestAlert");
-    if (alertBox) alertBox.style.display = "none";
+    if (alertBox && activeExitRequestId === notificationId) {
+      alertBox.style.display = "none";
+      activeExitRequestId = null;
+    }
 
-    activeExitRequestId = null;
     await updateNotificationCount();
-
-    alert(decision === "approved"
-      ? "EXIT request accepted."
-      : "EXIT request rejected.");
+    return true;
 
   } catch (error) {
     alert("Could not update EXIT request: " + error.message);
+    return false;
   }
 }
 
@@ -1471,21 +1463,26 @@ async function openNotifications() {
   }
 
   panel.style.display = "block";
-  list.textContent = "Loading notifications...";
+  list.textContent = "Loading EXIT requests...";
 
   try {
     const snapshot = await db.collection("notifications")
       .where("teacherId", "==", current.id)
       .get();
 
+    const pendingRequests = snapshot.docs.filter(doc => {
+      const item = doc.data();
+      return item.type === "EXIT" && item.status === "pending";
+    });
+
     list.innerHTML = "";
 
-    if (snapshot.empty) {
-      list.textContent = "No notifications yet.";
+    if (pendingRequests.length === 0) {
+      list.textContent = "No pending EXIT requests.";
       return;
     }
 
-    snapshot.forEach(doc => {
+    pendingRequests.forEach(doc => {
       const item = doc.data();
 
       const card = document.createElement("div");
@@ -1496,96 +1493,64 @@ async function openNotifications() {
       title.textContent = item.studentName || "Student";
 
       const details = document.createElement("p");
-      details.textContent =
-        (item.type || "ACTIVITY") + " · " +
-        (item.status || "No status") + " · " +
-        (item.read ? "Read" : "Unread");
+      details.textContent = "Student exit permission";
+      details.style.margin = "6px 0 10px";
+      details.style.color = "#64748b";
 
-      card.append(title, details);
+      const actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "8px";
 
-      // EXIT APPROVAL BUTTONS
-      if (item.type === "EXIT" && item.status === "pending") {
+      const acceptButton = document.createElement("button");
+      acceptButton.textContent = "Accept";
+      acceptButton.style.background = "#15803d";
+      acceptButton.style.color = "white";
+      acceptButton.style.flex = "1";
 
-        const approveButton = document.createElement("button");
-        approveButton.textContent = "Approve";
-        approveButton.style.background = "#16a34a";
-        approveButton.style.color = "white";
+      const rejectButton = document.createElement("button");
+      rejectButton.textContent = "Reject";
+      rejectButton.style.background = "#b91c1c";
+      rejectButton.style.color = "white";
+      rejectButton.style.flex = "1";
 
-        approveButton.onclick = async () => {
-          await respondToExitRequest(doc.id, "approved");
-          item.status = "approved";
-          item.read = true;
-          details.textContent = "EXIT · approved · Read";
-          approveButton.disabled = true;
-          rejectButton.disabled = true;
-        };
-
-        const rejectButton = document.createElement("button");
-        rejectButton.textContent = "Reject";
-        rejectButton.style.background = "#dc2626";
-        rejectButton.style.color = "white";
-
-        rejectButton.onclick = async () => {
-          await respondToExitRequest(doc.id, "rejected");
-          item.status = "rejected";
-          item.read = true;
-          details.textContent = "EXIT · rejected · Read";
-          approveButton.disabled = true;
-          rejectButton.disabled = true;
-        };
-
-        card.append(approveButton, rejectButton);
-      }
-
-      // MARK AS READ
-      const readButton = document.createElement("button");
-      readButton.textContent = item.read ? "Already Read" : "Mark as Read";
-      readButton.disabled = item.read;
-
-      readButton.onclick = async () => {
-        try {
-          await doc.ref.update({ read: true });
-          item.read = true;
-          await updateNotificationCount();
-
-          details.textContent =
-            (item.type || "ACTIVITY") + " · " +
-            (item.status || "No status") + " · Read";
-
-          readButton.textContent = "Already Read";
-          readButton.disabled = true;
-        } catch (error) {
-          alert("Could not mark as read: " + error.message);
-        }
-      };
-
-      // DELETE
-      const deleteButton = document.createElement("button");
-      deleteButton.textContent = "Delete";
-
-      deleteButton.onclick = async () => {
-        if (!confirm("Delete this notification?")) return;
-
-        try {
-          await doc.ref.delete();
+      acceptButton.onclick = async () => {
+        acceptButton.disabled = true;
+        rejectButton.disabled = true;
+        const saved = await respondToExitRequest(doc.id, "approved");
+        if (saved) {
           card.remove();
-          await updateNotificationCount();
-
           if (list.children.length === 0) {
-            list.textContent = "No notifications yet.";
+            list.textContent = "No pending EXIT requests.";
           }
-        } catch (error) {
-          alert("Could not delete notification: " + error.message);
+        } else {
+          acceptButton.disabled = false;
+          rejectButton.disabled = false;
         }
       };
 
-      card.append(readButton, deleteButton);
+      rejectButton.onclick = async () => {
+        acceptButton.disabled = true;
+        rejectButton.disabled = true;
+        const saved = await respondToExitRequest(doc.id, "rejected");
+        if (saved) {
+          card.remove();
+          if (list.children.length === 0) {
+            list.textContent = "No pending EXIT requests.";
+          }
+        } else {
+          acceptButton.disabled = false;
+          rejectButton.disabled = false;
+        }
+      };
+
+      actions.append(acceptButton, rejectButton);
+      card.append(title, details, actions);
       list.appendChild(card);
     });
 
   } catch (error) {
     list.textContent =
-      "Could not load notifications: " + error.message;
+      "Could not load EXIT requests: " + error.message;
   }
 }
 
@@ -1597,10 +1562,12 @@ async function updateNotificationCount() {
   try {
     const snapshot = await db.collection("notifications")
       .where("teacherId", "==", current.id)
-      .where("read", "==", false)
       .get();
 
-    const total = snapshot.size;
+    const total = snapshot.docs.filter(doc => {
+      const item = doc.data();
+      return item.type === "EXIT" && item.status === "pending";
+    }).length;
 
     count.textContent = total;
     count.style.display = total > 0 ? "flex" : "none";
