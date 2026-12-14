@@ -508,7 +508,7 @@ button {
   </button>
 </div>
 
-    <button onclick="alert('Button works!'); login()">Sign In</button>
+    <button onclick="login()">Sign In</button>
     
     <p id="loginMessage"></p>
 
@@ -908,7 +908,6 @@ async function registerTeacher() {
 }
 
 async function login() {
-  alert("Login function started!");
   const email = document.getElementById("loginEmail").value.trim().toLowerCase();
   const password = document.getElementById("loginPassword").value;
   const message = document.getElementById("loginMessage");
