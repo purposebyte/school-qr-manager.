@@ -21,6 +21,14 @@
 #exitRequestList::-webkit-scrollbar-track{background:#f5edf0;border-radius:10px}
 #exitRequestList::-webkit-scrollbar-thumb{background:#b7a0a7;border-radius:10px}
 #exitRequestsCard{overflow:hidden}
+.exit-request-layout{display:flex;align-items:center;gap:12px;padding-right:2px}
+.exit-request-copy{min-width:0;flex:1}
+.exit-request-photo{display:none;width:76px;height:88px;object-fit:cover;border-radius:10px;border:1px solid #ffffffaa;flex:0 0 76px;background:#fff}
+.exit-request-card.is-decided .exit-request-photo{display:block}
+.exit-request-card.is-decided{padding-right:12px!important}
+.exit-request-card .dismiss-request{z-index:2}
+.exit-request-card.is-decided .exit-request-copy{padding-right:2px}
+
 footer{font-size:12px;color:#687586;text-align:center;margin:18px 0}
 </style></head>
 <body><div class="wrap">
@@ -138,30 +146,44 @@ function addExitRequestCard(notificationId, student) {
   if (empty && list.children.length === 1 && empty.textContent.includes('No EXIT requests')) {
     list.innerHTML = '';
   }
+
   const card = document.createElement('div');
   card.id = 'exit-request-' + notificationId;
+  card.className = 'exit-request-card';
+  card.dataset.studentPhoto = student.photo || '';
   card.style.cssText = 'padding:12px;border-radius:12px;border:1px solid transparent;position:relative;padding-right:48px;';
+
+  const gradeSection = [student.grade, student.section].filter(Boolean).join(' · ');
   card.innerHTML = `
     <button type="button" class="dismiss-request" aria-label="Remove request from screen" title="Remove from screen"
       style="position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;border-radius:8px;background:#ffffffb8;color:#701C32;font-size:19px;font-weight:bold;cursor:pointer;">&#128465;</button>
-    <div class="request-status" style="font-size:20px;font-weight:800;margin-bottom:5px;">PENDING</div>
-    <div style="font-weight:700;">${escapeHtml(student.grade || '')}${student.grade && student.section ? ' · ' : ''}${escapeHtml(student.section || '')}</div>
-    <div style="font-size:14px;margin-top:3px;">${escapeHtml(student.name || 'Unnamed student')}</div>
-    <div class="request-note" style="font-size:12px;margin-top:6px;">Waiting for teacher approval</div>
+    <div class="exit-request-layout">
+      <div class="exit-request-copy">
+        <div class="request-status" style="font-size:20px;font-weight:800;margin-bottom:5px;">PENDING</div>
+        <div style="font-weight:700;">${escapeHtml(gradeSection)}</div>
+        <div style="font-size:14px;margin-top:3px;">${escapeHtml(student.name || 'Unnamed student')}</div>
+        <div class="request-note" style="font-size:12px;margin-top:6px;">Waiting for teacher approval</div>
+      </div>
+      <img class="exit-request-photo" alt="Student photo">
+    </div>
   `;
+
   card.querySelector('.dismiss-request').addEventListener('click', () => {
     card.remove();
     if (!list.children.length) {
       list.innerHTML = '<div class="notice">No EXIT requests on screen.</div>';
     }
   });
-  list.prepend(card);
+
+  // Pending requests are kept after completed decisions.
+  list.appendChild(card);
   setRequestCardStatus(notificationId, 'pending');
 }
 
 function setRequestCardStatus(notificationId, status) {
   const card = $('exit-request-' + notificationId);
   if (!card) return;
+
   const styles = {
     pending: {bg:'#FFF0D6', border:'#F2C879', color:'#925500', title:'PENDING', note:'Waiting for teacher approval'},
     approved: {bg:'#E1F4E5', border:'#9BD5A8', color:'#16733A', title:'APPROVED', note:'Teacher approved this EXIT request'},
@@ -173,6 +195,23 @@ function setRequestCardStatus(notificationId, status) {
   card.style.color = s.color;
   card.querySelector('.request-status').textContent = s.title;
   card.querySelector('.request-note').textContent = s.note;
+
+  const photo = card.querySelector('.exit-request-photo');
+  if (status === 'approved' || status === 'rejected') {
+    const rawPhoto = card.dataset.studentPhoto || '';
+    if (rawPhoto) {
+      photo.src = rawPhoto.startsWith('data:')
+        ? rawPhoto
+        : 'data:image/jpeg;base64,' + rawPhoto;
+      card.classList.add('is-decided');
+    }
+    // Move completed decisions above pending requests.
+    const list = $('exitRequestList');
+    list.prepend(card);
+  } else {
+    card.classList.remove('is-decided');
+    photo.removeAttribute('src');
+  }
 }
 
 async function resumeScannerAfterDecision() {
