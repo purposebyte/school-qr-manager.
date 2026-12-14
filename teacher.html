@@ -358,6 +358,20 @@ button {
 .exit-request-alert .accept-exit { background: #15803d; }
 .exit-request-alert .reject-exit { background: #b91c1c; }
 
+
+/* RECENT STUDENT ACTIVITY */
+.activity-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.activity-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #f0dce2;border-radius:14px;background:#fff}
+.activity-photo{width:58px;height:58px;flex:0 0 58px;border-radius:12px;object-fit:cover;background:#f3e5e9}
+.activity-main{min-width:0;flex:1}
+.activity-name{font-weight:800;color:#263445;overflow-wrap:anywhere}
+.activity-meta{font-size:13px;color:#64748b;margin-top:4px;line-height:1.4}
+.activity-tag{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800;margin-top:6px}
+.activity-entry{background:#e1f4e5;color:#16733a}
+.activity-exit{background:#fce7ed;color:#8f2442}
+.activity-pending{background:#fff0d6;color:#925500}
+.activity-decision{background:#e8edf8;color:#334c7d}
+
 </style>
 </head>
 
@@ -770,8 +784,37 @@ button {
     Recent Activity
   </h3>
   <p class="muted" style="margin:0 0 8px;">
-    Student notifications will appear here.
+    View the latest ENTRY and EXIT scans made by your students.
   </p>
+  <button class="secondary" onclick="toggleRecentActivity()"
+    style="width:100%;padding:13px;border-radius:11px;margin-top:5px;">
+    View Recent Student Activity
+  </button>
+
+  <div id="recentActivityPanel" style="display:none;margin-top:14px;background:#fff;border:1px solid #f0dce2;border-radius:14px;padding:13px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <h3 style="margin:0;color:#701C32;font-size:17px;">Student Activity Calendar</h3>
+      <div style="display:flex;gap:6px;">
+        <button class="secondary" onclick="loadRecentActivity()" style="margin:0;padding:7px 10px;width:auto;">Refresh</button>
+        <button class="secondary" onclick="toggleRecentActivity()" style="margin:0;padding:7px 10px;width:auto;">Close</button>
+      </div>
+    </div>
+    <div id="activityCalendar" style="margin-top:12px;border:1px solid #f0dce2;border-radius:13px;padding:11px;background:#fff;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <button class="secondary" onclick="changeActivityMonth(-1)" aria-label="Previous month" style="width:42px;margin:0;padding:8px;">‹</button>
+        <strong id="activityCalendarMonth" style="color:#701C32;font-size:16px;"></strong>
+        <button class="secondary" onclick="changeActivityMonth(1)" aria-label="Next month" style="width:42px;margin:0;padding:8px;">›</button>
+      </div>
+      <div id="activityCalendarGrid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;"></div>
+      <p class="muted" style="font-size:12px;margin:10px 2px 0;">Dates with a small dot have saved activity. Tap a date to view its records.</p>
+    </div>
+    <div style="margin-top:14px;padding:10px 12px;border-radius:10px;background:#f8e8ed;color:#701C32;font-weight:700;">
+      <span id="selectedActivityDate">Select a date</span>
+    </div>
+    <div id="recentActivityList" class="activity-list">
+      <p class="muted">Loading calendar...</p>
+    </div>
+  </div>
 
 </section>
   
@@ -1574,6 +1617,190 @@ async function updateNotificationCount() {
 
   } catch (error) {
     console.error("Could not update notification count:", error);
+  }
+}
+
+
+let recentActivityRecords = [];
+let activityCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedActivityDateKey = "";
+
+function toggleRecentActivity() {
+  const panel = document.getElementById("recentActivityPanel");
+  if (!panel) return;
+  const opening = panel.style.display === "none";
+  panel.style.display = opening ? "block" : "none";
+  if (opening) loadRecentActivity();
+}
+
+function getActivityDate(value) {
+  if (!value) return null;
+  let date = null;
+  if (typeof value.toDate === "function") date = value.toDate();
+  else if (value instanceof Date) date = value;
+  else if (typeof value === "number") date = new Date(value);
+  else if (value.seconds) date = new Date(value.seconds * 1000);
+  return date && !Number.isNaN(date.getTime()) ? date : null;
+}
+
+function activityDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function formatActivityDate(date) {
+  return date.toLocaleDateString([], { month: "long", day: "numeric", year: "numeric" });
+}
+
+function formatActivityClock(value) {
+  const date = getActivityDate(value);
+  if (!date) return "Time unavailable";
+  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function setActivityPhoto(img, photo) {
+  if (!photo || typeof photo !== "string") {
+    img.style.display = "none";
+    return;
+  }
+  img.src = photo.startsWith("data:") || photo.startsWith("http")
+    ? photo : "data:image/jpeg;base64," + photo;
+  img.onerror = () => { img.style.display = "none"; };
+}
+
+function changeActivityMonth(amount) {
+  activityCalendarMonth = new Date(activityCalendarMonth.getFullYear(), activityCalendarMonth.getMonth() + amount, 1);
+  renderActivityCalendar();
+}
+
+function renderActivityCalendar() {
+  const title = document.getElementById("activityCalendarMonth");
+  const grid = document.getElementById("activityCalendarGrid");
+  if (!title || !grid) return;
+  title.textContent = activityCalendarMonth.toLocaleDateString([], { month: "long", year: "numeric" });
+  grid.innerHTML = "";
+  ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(day => {
+    const label = document.createElement("div");
+    label.textContent = day;
+    label.style.cssText = "font-size:11px;font-weight:800;color:#64748b;padding:5px 0;";
+    grid.appendChild(label);
+  });
+
+  const firstDay = new Date(activityCalendarMonth.getFullYear(), activityCalendarMonth.getMonth(), 1).getDay();
+  const daysInMonth = new Date(activityCalendarMonth.getFullYear(), activityCalendarMonth.getMonth() + 1, 0).getDate();
+  for (let blank = 0; blank < firstDay; blank++) {
+    const spacer = document.createElement("div");
+    spacer.style.minHeight = "39px";
+    grid.appendChild(spacer);
+  }
+  const activityKeys = new Set(recentActivityRecords.filter(r => r.activityDate).map(r => activityDateKey(r.activityDate)));
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(activityCalendarMonth.getFullYear(), activityCalendarMonth.getMonth(), day);
+    const key = activityDateKey(date);
+    const hasRecords = activityKeys.has(key);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = String(day);
+    button.style.cssText = "position:relative;min-height:39px;width:100%;padding:5px 0;margin:0;border-radius:10px;border:1px solid " + (key === selectedActivityDateKey ? "#701C32" : "#f0dce2") + ";background:" + (key === selectedActivityDateKey ? "#701C32" : hasRecords ? "#f8e8ed" : "#fff") + ";color:" + (key === selectedActivityDateKey ? "#fff" : "#263445") + ";font-weight:" + (hasRecords ? "800" : "500") + ";";
+    if (hasRecords) {
+      const dot = document.createElement("span");
+      dot.style.cssText = "position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:" + (key === selectedActivityDateKey ? "#fff" : "#a51f50") + ";";
+      button.appendChild(dot);
+    }
+    button.addEventListener("click", () => {
+      selectedActivityDateKey = key;
+      renderActivityCalendar();
+      renderSelectedActivity();
+    });
+    grid.appendChild(button);
+  }
+}
+
+function renderSelectedActivity() {
+  const list = document.getElementById("recentActivityList");
+  const heading = document.getElementById("selectedActivityDate");
+  if (!list || !heading) return;
+  const selected = recentActivityRecords.filter(item => item.activityDate && activityDateKey(item.activityDate) === selectedActivityDateKey);
+  const parts = selectedActivityDateKey.split("-").map(Number);
+  const selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+  heading.textContent = "Activity on " + formatActivityDate(selectedDate);
+  list.innerHTML = "";
+  if (!selected.length) {
+    list.innerHTML = '<p class="muted" style="margin:8px 2px;">No ENTRY or EXIT records for this date.</p>';
+    return;
+  }
+  selected.sort((a, b) => b.activityDate - a.activityDate);
+  for (const item of selected) {
+    const card = document.createElement("div");
+    card.className = "activity-card";
+    const photo = document.createElement("img");
+    photo.className = "activity-photo";
+    photo.alt = "Student photo";
+    setActivityPhoto(photo, item.studentPhoto || "");
+    const main = document.createElement("div");
+    main.className = "activity-main";
+    const name = document.createElement("div");
+    name.className = "activity-name";
+    name.textContent = item.studentName || "Unknown student";
+    const meta = document.createElement("div");
+    meta.className = "activity-meta";
+    meta.textContent = formatActivityClock(item.timestamp) + (item.studentSection ? " · " + item.studentSection : "");
+    const tag = document.createElement("span");
+    tag.className = "activity-tag " + (item.type === "ENTRY" ? "activity-entry" : item.status === "pending" ? "activity-pending" : "activity-exit");
+    let label = item.type;
+    if (item.type === "EXIT") label += item.status === "pending" ? " · PENDING" : item.status === "approved" ? " · APPROVED" : item.status === "rejected" ? " · REJECTED" : "";
+    tag.textContent = label;
+    main.append(name, meta, tag);
+    card.append(photo, main);
+    list.appendChild(card);
+  }
+}
+
+async function loadRecentActivity() {
+  const list = document.getElementById("recentActivityList");
+  if (!list) return;
+  if (!current || !current.id) {
+    list.textContent = "Please sign in again to view student activity.";
+    return;
+  }
+  list.textContent = "Loading activity calendar...";
+  try {
+    const snapshot = await db.collection("notifications").where("teacherId", "==", current.id).get();
+    const records = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+      .filter(item => item.type === "ENTRY" || item.type === "EXIT")
+      .map(item => ({ ...item, activityDate: getActivityDate(item.timestamp) }))
+      .filter(item => item.activityDate)
+      .sort((a, b) => b.activityDate - a.activityDate);
+
+    for (const item of records) {
+      item.studentPhoto = "";
+      item.studentSection = "";
+      if (item.studentId) {
+        try {
+          const studentDoc = await db.collection("students").doc(String(item.studentId)).get();
+          if (studentDoc.exists) {
+            const student = studentDoc.data() || {};
+            item.studentPhoto = student.photo || "";
+            item.studentSection = [student.grade || current.grade, student.section || current.section].filter(Boolean).join(" · ");
+          }
+        } catch (studentError) {
+          console.warn("Could not load student details for activity:", studentError);
+        }
+      }
+    }
+    recentActivityRecords = records;
+    if (!selectedActivityDateKey || !records.some(r => activityDateKey(r.activityDate) === selectedActivityDateKey)) {
+      selectedActivityDateKey = records.length ? activityDateKey(records[0].activityDate) : activityDateKey(new Date());
+    }
+    const chosen = selectedActivityDateKey.split("-").map(Number);
+    activityCalendarMonth = new Date(chosen[0], chosen[1] - 1, 1);
+    renderActivityCalendar();
+    renderSelectedActivity();
+  } catch (error) {
+    console.error("Could not load recent student activity:", error);
+    list.textContent = "Could not load activity: " + error.message;
   }
 }
 
