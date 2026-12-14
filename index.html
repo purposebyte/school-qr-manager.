@@ -9,7 +9,8 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;color:#182230}.wrap{max-width:680px;margin:auto;padding:18px}.top{background:#701C32;color:white;padding:18px;border-radius:14px}.top h1{font-size:22px;margin:0 0 6px}.top p{margin:0;font-size:13px;opacity:.9}.card{background:white;border:1px solid #e0e5ed;border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 2px 8px #172b4d0d}.card h2{font-size:17px;margin:0 0 12px}.muted{color:#687586;font-size:13px;line-height:1.45}.btn{border:0;border-radius:9px;padding:12px 15px;font-weight:bold;cursor:pointer;background:#701C32;color:white}.btn.secondary{background:#f3e8ec;color:#701C32}.btn.green{background:#16834a}.btn:disabled{opacity:.45}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.field{width:100%;padding:11px;border:1px solid #cbd3df;border-radius:8px;font-size:15px;margin-top:6px}.profile{display:flex;gap:14px;align-items:center}.photo{width:88px;height:88px;border-radius:12px;object-fit:cover;background:#e8edf4}.details{line-height:1.6;font-size:14px}.type{display:inline-block;padding:6px 10px;border-radius:20px;background:#e8f2ff;color:#164b82;font-weight:bold;font-size:13px}.notice{padding:12px;border-radius:9px;background:#f0f5fb;font-size:14px;line-height:1.45}.success{background:#e8f7ee;color:#12683a}.error{background:#fff0ef;color:#9a2922}.hidden{display:none!important}#reader{width:100%;max-width:420px;margin:10px auto}label{font-size:13px;font-weight:bold}#exitRequestList{
-  max-height:470px;
+  height:350px;
+  max-height:350px;
   overflow-y:auto;
   overscroll-behavior:contain;
   padding:0 5px 0 0;
@@ -20,13 +21,6 @@
 #exitRequestList::-webkit-scrollbar-track{background:#f5edf0;border-radius:10px}
 #exitRequestList::-webkit-scrollbar-thumb{background:#b7a0a7;border-radius:10px}
 #exitRequestsCard{overflow:hidden}
-#clearScreenBtn{
-  width:100%;
-  min-height:58px;
-  margin-top:14px;
-  font-size:17px;
-  border-radius:12px;
-}
 footer{font-size:12px;color:#687586;text-align:center;margin:18px 0}
 </style></head>
 <body><div class="wrap">
@@ -90,6 +84,8 @@ footer{font-size:12px;color:#687586;text-align:center;margin:18px 0}
     </button>
   </div>
 
+<section class="card hidden" id="studentCard"><h2>2. Verify student identity</h2><div class="profile"><img class="photo" id="photo" alt="Student photo"><div class="details"><strong id="studentName"></strong><br><span id="studentId"></span><br><span id="studentClass"></span></div></div><div style="margin-top:14px"><span class="type" id="transactionType"></span></div><p class="muted">Check that the person at the gate matches the student photo and details.</p><label style="display:flex;gap:9px;align-items:flex-start;font-weight:normal;margin:12px 0"><input type="checkbox" id="verified" style="margin-top:3px"> I checked the student's identity against the photo.</label><div class="row"><button class="btn green" id="confirmBtn" type="button" onclick="confirmTransaction()" disabled>Confirm transaction</button><button class="btn secondary" id="cancelBtn" type="button" onclick="clearScreen()">Cancel</button></div></section>
+
   <section class="card" id="exitRequestsCard" style="margin-top:18px;">
     <h2>EXIT Request Status</h2>
     <p class="muted">Latest teacher decisions appear first. The camera can continue scanning while requests are pending.</p>
@@ -98,11 +94,9 @@ footer{font-size:12px;color:#687586;text-align:center;margin:18px 0}
     </div>
   </section>
 
-  <button class="btn" id="clearScreenBtn" type="button"
-    onclick="clearScreen()">Clear Screen / Next Student</button>
 
 </section>
-<section class="card hidden" id="studentCard"><h2>2. Verify student identity</h2><div class="profile"><img class="photo" id="photo" alt="Student photo"><div class="details"><strong id="studentName"></strong><br><span id="studentId"></span><br><span id="studentClass"></span></div></div><div style="margin-top:14px"><span class="type" id="transactionType"></span></div><p class="muted">Check that the person at the gate matches the student photo and details.</p><label style="display:flex;gap:9px;align-items:flex-start;font-weight:normal;margin:12px 0"><input type="checkbox" id="verified" style="margin-top:3px"> I checked the student's identity against the photo.</label><div class="row"><button class="btn green" id="confirmBtn" type="button" onclick="confirmTransaction()" disabled>Confirm transaction</button><button class="btn secondary" id="cancelBtn" type="button" onclick="clearScreen()">Cancel</button></div></section>
+
 <section class="card"><h2>Gate status</h2><div class="notice" id="status">Ready. No student information is currently displayed.</div><p class="muted">This area shows the current scanner message. EXIT approval updates appear in the separate EXIT Request Status section above.</p></section>
 <section class="card"><h2>Demo limitations</h2><p class="muted">The scanner sends EXIT requests to the teacher through Firestore and checks for the teacher’s decision. This requires an internet connection. These are in-app scanner updates, not Android push notifications. Use fictional student records and photos while testing.</p></section>
 <footer>School QR Manager · Staff gate demo</footer></div>
@@ -146,13 +140,21 @@ function addExitRequestCard(notificationId, student) {
   }
   const card = document.createElement('div');
   card.id = 'exit-request-' + notificationId;
-  card.style.cssText = 'padding:14px;border-radius:12px;border:1px solid transparent;';
+  card.style.cssText = 'padding:12px;border-radius:12px;border:1px solid transparent;position:relative;padding-right:48px;';
   card.innerHTML = `
+    <button type="button" class="dismiss-request" aria-label="Remove request from screen" title="Remove from screen"
+      style="position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;border-radius:8px;background:#ffffffb8;color:#701C32;font-size:19px;font-weight:bold;cursor:pointer;">&#128465;</button>
     <div class="request-status" style="font-size:20px;font-weight:800;margin-bottom:5px;">PENDING</div>
     <div style="font-weight:700;">${escapeHtml(student.grade || '')}${student.grade && student.section ? ' · ' : ''}${escapeHtml(student.section || '')}</div>
     <div style="font-size:14px;margin-top:3px;">${escapeHtml(student.name || 'Unnamed student')}</div>
     <div class="request-note" style="font-size:12px;margin-top:6px;">Waiting for teacher approval</div>
   `;
+  card.querySelector('.dismiss-request').addEventListener('click', () => {
+    card.remove();
+    if (!list.children.length) {
+      list.innerHTML = '<div class="notice">No EXIT requests on screen.</div>';
+    }
+  });
   list.prepend(card);
   setRequestCardStatus(notificationId, 'pending');
 }
