@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="theme-color" content="#701C32">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -410,7 +414,7 @@ async function gateLogin() {
    
 const gateData = gateDoc.exists ? gateDoc.data() : {};
 
-message.textContent = 'Firebase data: ' + JSON.stringify(gateData);
+message.textContent = '';
 if (!gateDoc.exists ||
     gateData.role !== 'gate' ||
     gateData.status !== 'approved') {
@@ -429,4 +433,14 @@ if (!gateDoc.exists ||
 }
  
 window.startCamera=startCamera;window.stopCamera=stopCamera;window.readQrImage=readQrImage;window.confirmTransaction=confirmTransaction;window.clearScreen=clearScreen;window.addEventListener('load',loadCameras);
-</script></body></html>
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" })
+      .catch(error => console.warn("App offline shell registration failed:", error));
+  });
+}
+</script>
+
+</body></html>
